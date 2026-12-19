@@ -49,16 +49,31 @@ window.addEventListener('appinstalled', (e) => {
     hasInstalledPWA = true;
     installSection.classList.add('hidden');
     
-    // Show success notification using your existing notification system
+    // Show success notification using safe DOM APIs
     const notificationBar = document.getElementById('notification-bar');
     if (notificationBar) {
         notificationBar.className = 'visible success';
-        notificationBar.innerHTML = `
-            <span class="notif-icon">✓</span>
-            Moon Phases Pro was successfully installed
-            <button class="notif-close">×</button>
-        `;
-        
+        notificationBar.textContent = '';
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'notif-icon';
+        iconSpan.setAttribute('aria-hidden', 'true');
+        iconSpan.textContent = '✓';
+
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = 'Moon Phases Pro was successfully installed';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'notif-close';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', () => {
+            notificationBar.className = '';
+        });
+
+        notificationBar.append(iconSpan, msgSpan, closeBtn);
+
         // Auto-hide after 3 seconds
         setTimeout(() => {
             notificationBar.className = '';

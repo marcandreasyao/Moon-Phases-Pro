@@ -116,10 +116,12 @@
     },
 
     async log(action, details, severity = 'INFO') {
+      const safeAction = typeof action === 'string' ? action.slice(0, 120) : '';
+      const safeDetails = typeof details === 'string' ? details.slice(0, 500) : '';
       const entry = {
         timestamp: new Date().toISOString(),
-        action: Sanitizer.sanitizeText(action),
-        details: Sanitizer.sanitizeText(details),
+        action: safeAction,
+        details: safeDetails,
         severity: ['INFO', 'WARN', 'DANGER'].includes(severity) ? severity : 'INFO',
         userAgent: navigator.userAgent.substring(0, 120),
         sessionNonce: window.__SECURITY_SESSION_NONCE__ || 'UNINITIALIZED'
@@ -831,27 +833,59 @@
       const rowsContainer = document.getElementById('sec-audit-log-rows');
       if (!rowsContainer) return;
 
+      const decodeLegacyEntities = (str) => String(str ?? '')
+        .replace(/&#x2F;/gi, '/')
+        .replace(/&#x27;/gi, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&');
+
       const logs = await SecurityAuditLogger.getLogs(30);
+      rowsContainer.textContent = '';
+
       if (!logs.length) {
-        rowsContainer.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">No security audit events logged yet.</td></tr>';
+        const emptyRow = document.createElement('tr');
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = 4;
+        emptyCell.className = 'p-4 text-center text-gray-500';
+        emptyCell.textContent = 'No security audit events logged yet.';
+        emptyRow.appendChild(emptyCell);
+        rowsContainer.appendChild(emptyRow);
         return;
       }
 
-      rowsContainer.innerHTML = logs.map(log => {
-        const timeStr = new Date(log.timestamp).toLocaleTimeString();
-        let badgeClass = 'sec-badge-green';
-        if (log.severity === 'WARN') badgeClass = 'sec-badge-yellow';
-        if (log.severity === 'DANGER') badgeClass = 'sec-badge-red';
+      const frag = document.createDocumentFragment();
+      logs.forEach(log => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-zinc-900/60 hover:bg-zinc-900/40';
 
-        return `
-          <tr class="border-b border-zinc-900/60 hover:bg-zinc-900/40">
-            <td class="p-2 font-mono text-gray-400">${timeStr}</td>
-            <td class="p-2 font-semibold text-gray-200">${Sanitizer.sanitizeText(log.action)}</td>
-            <td class="p-2 text-gray-400 max-w-[220px] truncate" title="${Sanitizer.sanitizeText(log.details)}">${Sanitizer.sanitizeText(log.details)}</td>
-            <td class="p-2 text-right"><span class="sec-badge ${badgeClass}">${log.severity}</span></td>
-          </tr>
-        `;
-      }).join('');
+        const tdTime = document.createElement('td');
+        tdTime.className = 'p-2 font-mono text-gray-400';
+        tdTime.textContent = new Date(log.timestamp).toLocaleTimeString();
+
+        const tdAction = document.createElement('td');
+        tdAction.className = 'p-2 font-semibold text-gray-200';
+        tdAction.textContent = decodeLegacyEntities(log.action);
+
+        const cleanDetails = decodeLegacyEntities(log.details);
+        const tdDetails = document.createElement('td');
+        tdDetails.className = 'p-2 text-gray-400 max-w-[220px] truncate';
+        tdDetails.title = cleanDetails;
+        tdDetails.textContent = cleanDetails;
+
+        const tdSeverity = document.createElement('td');
+        tdSeverity.className = 'p-2 text-right';
+        const badge = document.createElement('span');
+        const sev = ['INFO', 'WARN', 'DANGER'].includes(log.severity) ? log.severity : 'INFO';
+        badge.className = `sec-badge ${sev === 'DANGER' ? 'sec-badge-red' : sev === 'WARN' ? 'sec-badge-yellow' : 'sec-badge-green'}`;
+        badge.textContent = sev;
+        tdSeverity.appendChild(badge);
+
+        tr.append(tdTime, tdAction, tdDetails, tdSeverity);
+        frag.appendChild(tr);
+      });
+      rowsContainer.appendChild(frag);
     }
   };
 
@@ -948,11 +982,11 @@
     // Initialize Idle Detector (15 min idle, 60s warning)
     window.__IDLE_DETECTOR__ = new IdleDetector(15, 60);
 
-    // Global Public API (Frozen against tampering)
+    // Global Public API (Frozen against shallow & static-helper tampering)
     const publicAPI = {
       version: SECURITY_VERSION,
-      CryptoEngine,
-      Sanitizer,
+      CryptoEngine: Object.freeze(CryptoEngine),
+      Sanitizer: Object.freeze(Sanitizer),
       RateLimiter: new RateLimiter(5, 60000),
       AuditLogger: SecurityAuditLogger,
       IdleDetector: window.__IDLE_DETECTOR__,

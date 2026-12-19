@@ -1,18 +1,20 @@
-const CACHE_NAME = 'moon-phases-pro-v2.4';
+const CACHE_NAME = 'moon-phases-pro-v2.5';
 const OFFLINE_URL = 'offline.html';
 const urlsToCache = [
   '/',
   '/index.html',
+  '/tailwind.css',
+  '/app.js',
+  '/analytics-init.js',
   '/manifest.json',
   '/install-prompt.js',
   '/security-suite.js',
+  '/vendor/suncalc.min.js',
+  '/vendor/three.min.js',
+  '/vendor/OrbitControls.js',
   '/lroc_color_poles_1k.jpg',
   '/ldem_3_8bit.jpg',
   '/eso0932a (splashcreen).jpg',
-  'https://cdn.tailwindcss.com',
-  'https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
   OFFLINE_URL
 ];
 
@@ -47,7 +49,7 @@ function calculateUpcomingPhases(currentPhaseValue, currentDate) {
 
 
 self.addEventListener('install', event => {
-  importScripts('https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js');
+  importScripts('/vendor/suncalc.min.js');
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
@@ -90,9 +92,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-first for same-origin code/config assets so security updates take effect immediately
+  // Network-first for mutable same-origin code/config assets so security updates take effect immediately
   const isSameOrigin = reqUrl.origin === self.location.origin;
-  const isMutableAsset = /\.(js|css|json|html)$/i.test(reqUrl.pathname) && reqUrl.pathname !== '/service-worker.js';
+  const isVendorAsset = isSameOrigin && reqUrl.pathname.startsWith('/vendor/');
+  const isMutableAsset = !isVendorAsset && /\.(js|css|json|html)$/i.test(reqUrl.pathname) && reqUrl.pathname !== '/service-worker.js';
 
   if (isSameOrigin && isMutableAsset) {
     event.respondWith(
