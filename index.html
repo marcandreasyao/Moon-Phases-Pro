@@ -307,6 +307,10 @@
             animation-delay: 0.4s;
         }
 
+        #celestial-events-showcase {
+            animation-delay: 0.5s;
+        }
+
 
         .data-grid {
             display: grid;
@@ -888,16 +892,158 @@
             animation: fadeIn 0.25s ease-out forwards;
         }
 
-        /* --- Celestial Events & Eclipse Showcase Styles (Astro-Telemetry Aesthetic) --- */
-        .celestial-showcase-card {
-            background: linear-gradient(145deg, rgba(20, 22, 32, 0.92) 0%, rgba(10, 12, 18, 0.96) 100%);
-            backdrop-filter: blur(28px) saturate(190%);
-            -webkit-backdrop-filter: blur(28px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.10);
-            box-shadow: 
-                inset 0 1px 0 rgba(255, 255, 255, 0.15),
-                0 16px 40px -8px rgba(0, 0, 0, 0.7);
-            border-radius: 1.5rem;
+        /* --- Celestial Events & Eclipses — NASA GSFC Instrument Aesthetic --- */
+        .celestial-live-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 54px;
+            height: 30px;
+            border-radius: 5.5px; /* ~18.3% of height matching screenshot corner arc */
+            background-color: #F85958;
+            background-color: color(display-p3 0.902 0.3922 0.3686);
+            color: #FFFFFF;
+            border: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, opacity 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Expand clickable touch target to >= 48x48px without altering 54x30 visual badge */
+        .celestial-live-btn::after {
+            content: "";
+            position: absolute;
+            inset: -10px -1px;
+        }
+
+        .celestial-live-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .celestial-live-btn:active {
+            transform: scale(0.95);
+        }
+
+        .celestial-live-btn:focus-visible {
+            outline: 2px solid #f5f5f7;
+            outline-offset: 3px;
+        }
+
+        /* Standby state when previewing another event or Time Traveling */
+        .celestial-live-btn[data-live-synced="false"] {
+            background-color: rgba(248, 89, 88, 0.20);
+            background-color: color(display-p3 0.902 0.3922 0.3686 / 0.22);
+            box-shadow: inset 0 0 0 1px rgba(248, 89, 88, 0.55);
+        }
+
+        .celestial-live-btn[data-live-synced="false"]:hover {
+            background-color: #F85958;
+            background-color: color(display-p3 0.902 0.3922 0.3686);
+            box-shadow: none;
+        }
+
+        .nasa-svs-trigger {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            min-height: 30px;
+            padding: 0 0.625rem;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e4e4e7;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .nasa-svs-trigger::after {
+            content: "";
+            position: absolute;
+            inset: -9px -4px;
+        }
+
+        .nasa-svs-trigger:hover {
+            background-color: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.24);
+            color: #FFFFFF;
+        }
+
+        .nasa-svs-trigger:focus-visible {
+            outline: 2px solid #f5f5f7;
+            outline-offset: 2px;
+        }
+
+        .nasa-ephemeris-stage {
+            position: relative;
+            background-color: #050507;
+            background-image:
+                radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.035) 0%, transparent 58%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .nasa-optical-plate {
+            position: relative;
+            background-color: #030304;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+        }
+
+        /* Precision NASA optical corner reticles */
+        .nasa-optical-plate::before,
+        .nasa-optical-plate::after {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .nasa-optical-plate::before {
+            background:
+                linear-gradient(#f5f5f7, #f5f5f7) top left / 8px 1px no-repeat,
+                linear-gradient(#f5f5f7, #f5f5f7) top left / 1px 8px no-repeat,
+                linear-gradient(#f5f5f7, #f5f5f7) top right / 8px 1px no-repeat,
+                linear-gradient(#f5f5f7, #f5f5f7) top right / 1px 8px no-repeat;
+            opacity: 0.28;
+        }
+
+        .nasa-optical-plate::after {
+            background:
+                linear-gradient(#f5f5f7, #f5f5f7) bottom left / 8px 1px no-repeat,
+                linear-gradient(#f5f5f7, #f5f5f7) bottom left / 1px 8px no-repeat,
+                linear-gradient(#f5f5f7, #f5f5f7) bottom right / 8px 1px no-repeat,
+                linear-gradient(#f5f5f7, #f5f5f7) bottom right / 1px 8px no-repeat;
+            opacity: 0.28;
+        }
+
+        .nasa-stage-moon-photo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 56%;
+            height: 56%;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            object-fit: cover;
+            mix-blend-mode: screen;
+            opacity: 0.92;
+            pointer-events: none;
+            user-select: none;
+            transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1), top 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease, opacity 0.3s ease;
         }
 
         .countdown-telemetry-row {
@@ -905,129 +1051,228 @@
             font-feature-settings: "tnum";
         }
 
-        .event-filter-btn {
-            color: #94a3b8;
-            border: 1px solid transparent;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .event-filter-btn:hover {
-            color: #f1f5f9;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .event-filter-btn.active,
-        .event-filter-btn.active-supermoon,
-        .event-filter-btn.active-solar {
-            background: rgba(255, 255, 255, 0.12);
-            color: #FFFFFF;
-            border-color: rgba(255, 255, 255, 0.16);
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-        }
-
-        /* --- VisionOS Celestial Stream / Timeline Styles (Responsive & Adaptive) --- */
+        /* Segmented category filter tabs (monochrome, accessible) */
         .celestial-filter-scroll {
             display: flex;
             align-items: center;
-            gap: 0.375rem;
+            gap: 2px;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
-            scroll-snap-type: x mandatory;
+            scroll-snap-type: x proximity;
         }
 
         .celestial-filter-scroll::-webkit-scrollbar {
             display: none;
         }
 
-        .celestial-filter-scroll .event-filter-btn {
+        .event-filter-btn {
+            position: relative;
             flex-shrink: 0;
             scroll-snap-align: start;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0 0.72rem;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #a1a1aa;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
         }
 
-        .celestial-stream-wrapper {
+        .event-filter-btn:hover {
+            color: #f5f5f7;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .event-filter-btn:focus-visible {
+            outline: 2px solid #f5f5f7;
+            outline-offset: -1px;
+        }
+
+        .event-filter-btn.active {
+            color: #09090b;
+            background: #f5f5f7;
+            font-weight: 600;
+            border-color: #f5f5f7;
+        }
+
+        @media (pointer: coarse) {
+            .event-filter-btn {
+                min-height: 44px;
+            }
+        }
+
+        /* Clean hairline-separated event rows matching #upcoming-phases */
+        .celestial-event-row {
             position: relative;
-            padding-left: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background-color 0.18s ease;
         }
 
-        @media (min-width: 640px) {
-            .celestial-stream-wrapper {
-                padding-left: 1.35rem;
-            }
+        .celestial-event-row:last-child {
+            border-bottom: none;
         }
 
-        .celestial-stream-spine {
+        .celestial-event-row:hover {
+            background-color: rgba(255, 255, 255, 0.035);
+        }
+
+        .celestial-event-row[data-selected="true"] {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .celestial-event-row[data-selected="true"]::before {
+            content: "";
             position: absolute;
-            left: 0.35rem;
-            top: 0.75rem;
-            bottom: 0.75rem;
+            left: 0;
+            top: 10px;
+            bottom: 10px;
             width: 2px;
-            background: linear-gradient(180deg, rgba(239, 68, 68, 0.8) 0%, rgba(59, 130, 246, 0.6) 50%, rgba(16, 185, 129, 0.4) 100%);
             border-radius: 9999px;
-            box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+            background-color: #f5f5f7;
         }
 
-        @media (min-width: 640px) {
-            .celestial-stream-spine {
-                left: 0.45rem;
+        .celestial-filter-wrap {
+            position: relative;
+            min-width: 0;
+            flex: 1;
+        }
+
+        @media (max-width: 639px) {
+            .celestial-filter-scroll {
+                padding-right: 1.5rem;
+                mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+                -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%);
             }
         }
 
-        .stream-node-anchor {
-            position: absolute;
-            left: -0.95rem;
-            top: 1.15rem;
-            width: 0.55rem;
-            height: 0.55rem;
-            border-radius: 9999px;
-            background: #0e101a;
-            border: 2px solid #ef4444;
-            box-shadow: 0 0 8px #ef4444;
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        .celestial-row-select {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.75rem 0.25rem 0.75rem 0.5rem;
+            text-align: left;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            min-height: 58px;
         }
 
         @media (min-width: 640px) {
-            .stream-node-anchor {
-                left: -1.15rem;
-                width: 0.65rem;
-                height: 0.65rem;
+            .celestial-row-select {
+                gap: 0.75rem;
+                padding-left: 0.625rem;
             }
         }
 
-        .stream-glass-panel {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
-            backdrop-filter: blur(28px) saturate(190%);
-            -webkit-backdrop-filter: blur(28px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
-            border-radius: 1.15rem;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        .celestial-row-select:focus-visible {
+            outline: 2px solid #f5f5f7;
+            outline-offset: -2px;
+            border-radius: 6px;
+        }
+
+        .celestial-row-ics {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            color: #a1a1aa;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .celestial-row-ics:hover {
+            color: #f5f5f7;
+            background-color: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .celestial-row-ics:focus-visible {
+            outline: 2px solid #f5f5f7;
+            outline-offset: -2px;
+        }
+
+        .celestial-archive-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            min-height: 44px;
+            min-width: 44px;
+            padding: 0 0.75rem;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #a1a1aa;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .celestial-archive-toggle:hover {
+            color: #f5f5f7;
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .celestial-archive-toggle[aria-pressed="true"] {
+            color: #f5f5f7;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+
+        .celestial-archive-toggle:focus-visible {
+            outline: 2px solid #f5f5f7;
+            outline-offset: 2px;
+        }
+
+        .celestial-desktop-only,
+        .celestial-desktop-inline {
+            display: none;
+        }
+
+        .celestial-mobile-only {
+            display: inline;
         }
 
         @media (min-width: 640px) {
-            .stream-glass-panel {
-                border-radius: 1.25rem;
+            .celestial-desktop-only {
+                display: block;
+            }
+            .celestial-desktop-inline {
+                display: inline;
+            }
+            .celestial-mobile-only {
+                display: none;
             }
         }
 
-        .stream-glass-panel:hover {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-            border-color: rgba(255, 255, 255, 0.20);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 32px rgba(0, 0, 0, 0.5);
-            transform: translateY(-2px);
-        }
-
-        .stream-glass-panel:hover .stream-node-anchor {
-            transform: scale(1.35);
-        }
-
-        @keyframes bloodMoonPulse {
-            0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.3), inset 0 0 12px rgba(239, 68, 68, 0.2); }
-            50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.6), inset 0 0 20px rgba(239, 68, 68, 0.4); }
-        }
-
-        .blood-moon-glow {
-            animation: bloodMoonPulse 3.5s ease-in-out infinite;
+        @media (prefers-reduced-motion: reduce) {
+            .nasa-stage-moon-photo,
+            .celestial-live-btn,
+            .event-filter-btn,
+            .celestial-event-row {
+                transition: none !important;
+            }
         }
 
         /* Footer */
@@ -1532,156 +1777,192 @@
                 </ul>
             </div>
 
-            <!-- ========================================== -->
-            <!-- CELESTIAL EVENTS & ECLIPSE COUNTDOWN SHOWCASE -->
-            <!-- ========================================== -->
-            <div id="celestial-events-showcase" class="data-section mb-6" data-section="celestial-events">
-                <div class="celestial-showcase-card p-4 sm:p-5 rounded-3xl relative overflow-hidden">
-                    
-                    <!-- Ambient Eclipse / Atmospheric background glow -->
-                    <div id="showcase-ambient-glow" class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-red-600/15 blur-3xl pointer-events-none transition-all duration-700"></div>
+            <!-- =================================================== -->
+            <!-- CELESTIAL EVENTS & ECLIPSES — NASA GSFC EPHEMERIS    -->
+            <!-- =================================================== -->
+            <section id="celestial-events-showcase" class="data-section" data-section="celestial-events" aria-labelledby="celestial-events-heading">
 
-                    <!-- Header with Title and Official NASA SVS Vector Badge -->
-                    <div class="flex items-center justify-between mb-3.5 relative z-10">
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-white/[0.06] text-red-400 border border-white/10 shadow-inner">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="9" stroke="currentColor" />
-                                    <path d="M12 3a9 9 0 0 1 0 18V3z" fill="currentColor" opacity="0.4" />
-                                    <circle cx="12" cy="12" r="3" fill="#ef4444" />
-                                </svg>
-                            </span>
-                            <h3 class="text-sm sm:text-base font-semibold text-white tracking-wide">
-                                Celestial Events & Eclipses
+                <!-- Header: Native section typography + LIVE button + NASA GSFC briefing trigger -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#f5f5f7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <circle cx="12" cy="12" r="8" />
+                                <circle cx="12" cy="12" r="3" />
+                                <line x1="2" y1="12" x2="22" y2="12" opacity="0.45" />
+                            </svg>
+                            <h3 id="celestial-events-heading" class="text-base font-semibold text-[#f5f5f7] tracking-wide">
+                                Celestial Events &amp; Eclipses
                             </h3>
                         </div>
-                        <button type="button" id="nasa-svs-preview-btn"
-                            class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-white transition active:scale-95 shadow-sm group"
-                            title="Interactive NASA SVS Eclipse Visualizer & Contact Phases">
-                            <!-- Official NASA Meatball Insignia Vector SVG -->
-                            <svg class="w-4 h-4 shrink-0 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="none">
-                                <circle cx="12" cy="12" r="10" fill="#0B3D91" />
-                                <circle cx="6.5" cy="8" r="0.5" fill="#FFFFFF" />
-                                <circle cx="8.5" cy="6" r="0.4" fill="#FFFFFF" />
-                                <circle cx="15.5" cy="7" r="0.5" fill="#FFFFFF" />
-                                <circle cx="17.5" cy="9.5" r="0.4" fill="#FFFFFF" />
-                                <circle cx="7" cy="15.5" r="0.4" fill="#FFFFFF" />
-                                <circle cx="16.5" cy="15.5" r="0.5" fill="#FFFFFF" />
-                                <ellipse cx="12" cy="12" rx="9.5" ry="3.5" stroke="#FFFFFF" stroke-width="0.75" transform="rotate(-30 12 12)" fill="none" opacity="0.9" />
-                                <path d="M5.5 14.5L12 6.5L18.5 14.5L15 13L12 9.5L9 13Z" fill="#FC3D21" />
-                                <text x="12" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="4.8" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.3">NASA</text>
-                            </svg>
-                            <span class="font-bold tracking-wider text-[11px] text-white">NASA</span>
-                            <span class="text-[10px] font-semibold text-blue-300 tracking-wider">SVS</span>
-                        </button>
+                        <p class="celestial-desktop-only text-xs text-[#a1a1aa] mt-0.5 pl-6">
+                            NASA GSFC Ephemeris &bull; 2025&ndash;2029
+                        </p>
                     </div>
 
-                    <!-- Featured Next Event Hero Card (Telemetry Architecture matching upper cards) -->
-                    <div id="featured-event-hero" class="p-3 min-[375px]:p-4 rounded-2xl bg-black/40 border border-white/10 shadow-inner mb-3 relative overflow-hidden group">
-                        
-                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-2 mb-1 flex-wrap">
-                                    <span id="featured-event-badge-container" class="flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase text-red-400">
-                                        <span id="featured-event-dot" class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_#ef4444]"></span>
-                                        <span id="featured-event-badge">TOTAL LUNAR ECLIPSE</span>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-6 sm:pl-0">
+                        <span class="celestial-mobile-only text-xs text-[#a1a1aa] whitespace-nowrap">
+                            NASA GSFC
+                        </span>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <button type="button" id="celestial-live-btn" class="celestial-live-btn" data-live-synced="true" aria-pressed="true" aria-label="Live real-time ephemeris telemetry — synced to now" title="Synced to live real-time telemetry">
+                                <svg width="22" height="8.5" viewBox="0 0 128 48" fill="#FFFFFF" aria-hidden="true">
+                                    <path d="M0 0H10V38H27V48H0Z"/>
+                                    <path d="M34 0H44V48H34Z"/>
+                                    <path d="M51 0H62L70 32.5L78 0H89L75.5 48H64.5Z"/>
+                                    <path d="M96 0H128V9.5H106V19H125V28.5H106V38.5H128V48H96Z"/>
+                                </svg>
+                            </button>
+                            <button type="button" id="nasa-svs-preview-btn" class="nasa-svs-trigger" aria-label="Open NASA SVS technical briefing" title="Open NASA GSFC / SVS Technical Briefing">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-24 12 12)"/>
+                                    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+                                </svg>
+                                <span>SVS</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cinematic NASA Ephemeris Optical Stage -->
+                <div id="featured-event-hero" class="nasa-ephemeris-stage mb-4">
+                    <div class="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-[176px_1fr] gap-4 items-center">
+
+                        <!-- Left / Top: Precision Optical Ephemeris Plate -->
+                        <div id="nasa-stage-canvas" class="nasa-optical-plate w-full max-w-[184px] sm:max-w-none mx-auto">
+                            <img id="nasa-stage-moon-photo"
+                                class="nasa-stage-moon-photo hidden"
+                                src=""
+                                alt=""
+                                decoding="async"
+                                loading="eager">
+                            <div id="nasa-stage-svg-host" class="relative z-[2] w-full h-full">
+                                <!-- Dynamic physics-accurate SVG reticle rendered by JS -->
+                            </div>
+                            <div id="nasa-stage-plate-caption" class="absolute bottom-1.5 inset-x-2 z-[4] text-center font-mono text-[10px] tracking-wider uppercase text-[#d4d4d8] truncate pointer-events-none">
+                                —
+                            </div>
+                        </div>
+
+                        <!-- Right / Bottom: Mission Briefing -->
+                        <div class="min-w-0 flex flex-col justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                                    <span id="featured-event-badge" class="font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#a1a1aa]">
+                                        LOADING EPHEMERIS
+                                    </span>
+                                    <span id="featured-event-mode-chip" class="hidden font-mono text-[10.5px] font-medium tracking-wider uppercase px-1.5 py-0.5 rounded border border-white/20 text-[#e4e4e7]">
+                                        PREVIEW
                                     </span>
                                 </div>
-                                <h4 id="featured-event-title" class="text-sm min-[375px]:text-base min-[430px]:text-lg font-bold text-white tracking-tight leading-snug break-words">
-                                    Total Lunar Eclipse (Blood Moon)
+                                <h4 id="featured-event-title" class="text-lg sm:text-xl font-semibold text-[#f5f5f7] tracking-tight leading-snug">
+                                    —
                                 </h4>
-                                <p id="featured-event-date-str" class="text-[11px] min-[375px]:text-xs text-gray-400 mt-0.5 truncate">
-                                    Tuesday, March 3, 2026 • Peak 11:34 UTC
+                                <p id="featured-event-date-str" class="text-xs text-[#a1a1aa] mt-1 font-mono tabular-nums">
+                                    —
                                 </p>
                             </div>
 
-                            <!-- Interactive Quick Action Buttons (Touch Friendly) -->
-                            <div class="flex items-center gap-1.5 min-[375px]:gap-2 self-stretch sm:self-auto flex-shrink-0">
+                            <!-- Mission Clock Strip -->
+                            <div id="mission-clock-region" class="border-t border-b border-white/[0.08] py-2.5 flex items-center justify-between gap-2" aria-label="Mission countdown">
+                                <span id="mission-clock-label" class="font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#a1a1aa] shrink-0">
+                                    T-MINUS
+                                </span>
+                                <div class="countdown-telemetry-row flex items-baseline gap-1 font-mono text-[#f5f5f7]" aria-hidden="true">
+                                    <span id="cnt-days" class="text-base sm:text-lg font-semibold">--</span><span class="text-[11px] text-[#a1a1aa] mr-1">d</span>
+                                    <span class="text-[#8e8e93] text-xs">:</span>
+                                    <span id="cnt-hours" class="text-base sm:text-lg font-semibold">--</span><span class="text-[11px] text-[#a1a1aa] mr-1">h</span>
+                                    <span class="text-[#8e8e93] text-xs">:</span>
+                                    <span id="cnt-mins" class="text-base sm:text-lg font-semibold">--</span><span class="text-[11px] text-[#a1a1aa] mr-1">m</span>
+                                    <span class="text-[#8e8e93] text-xs">:</span>
+                                    <span id="cnt-secs" class="text-base sm:text-lg font-semibold">--</span><span class="text-[11px] text-[#a1a1aa]">s</span>
+                                </div>
+                            </div>
+
+                            <!-- Monochrome Actions -->
+                            <div class="flex items-center gap-2">
                                 <button type="button" id="hero-time-travel-btn"
-                                    class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 min-[375px]:px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md active:scale-95 transition border border-blue-400/40 min-h-[36px]"
-                                    title="Time travel to view Moon during this event">
-                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 min-h-[44px] rounded-lg bg-[#f5f5f7] hover:bg-white text-[#09090b] text-xs font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
-                                    <span class="hidden min-[360px]:inline">Time Travel</span>
-                                    <span class="min-[360px]:hidden">Travel</span>
+                                    <span>Simulate on Moon</span>
                                 </button>
                                 <button type="button" id="hero-ics-btn"
-                                    class="p-2 min-[375px]:p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] text-amber-300 hover:text-amber-200 border border-white/10 active:scale-95 transition flex items-center justify-center shrink-0 min-w-[36px] min-h-[36px]"
-                                    title="Export event to Calendar (.ics)">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                                        <path d="M16 2v4M8 2v4M3 10h18" />
+                                    class="inline-flex items-center justify-center gap-1.5 min-w-[44px] sm:px-3.5 min-h-[44px] rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f5f7] text-xs font-medium border border-white/15 whitespace-nowrap transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                    aria-label="Export event to calendar (.ics)">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                        <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
                                     </svg>
+                                    <span class="celestial-desktop-inline">.ICS</span>
                                 </button>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- 4-Column Astrometric Telemetry Strip (Consistent with MOONRISE/DISTANCE panels) -->
-                        <div class="grid grid-cols-2 min-[400px]:grid-cols-4 gap-2 pt-2.5 pb-2.5 border-t border-b border-white/[0.08] my-2 text-center">
-                            <div>
-                                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5" id="hero-stat-1-lbl">MAGNITUDE</div>
-                                <div class="text-xs sm:text-sm font-semibold text-white font-mono" id="hero-stat-1-val">1.15</div>
-                            </div>
-                            <div>
-                                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5" id="hero-stat-2-lbl">SAROS</div>
-                                <div class="text-xs sm:text-sm font-semibold text-white font-mono" id="hero-stat-2-val">Series 133</div>
-                            </div>
-                            <div>
-                                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5" id="hero-stat-3-lbl">DURATION</div>
-                                <div class="text-xs sm:text-sm font-semibold text-cyan-300 font-mono" id="hero-stat-3-val">65m Totality</div>
-                            </div>
-                            <div>
-                                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5" id="hero-stat-4-lbl">VISIBILITY</div>
-                                <div class="text-xs sm:text-sm font-semibold text-gray-200 truncate" id="hero-stat-4-val" title="Global Night Sky">Americas & Pacific</div>
-                            </div>
+                    <!-- 4-Column Astrometric Telemetry Strip (aligned with .data-grid) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2.5 px-3.5 sm:px-4 py-3 border-t border-white/[0.08] bg-white/[0.02]">
+                        <div class="min-w-0">
+                            <div id="hero-stat-1-lbl" class="text-[11px] font-medium text-[#a1a1aa] uppercase tracking-[0.06em] mb-0.5 truncate">—</div>
+                            <div id="hero-stat-1-val" class="text-sm font-medium text-[#f5f5f7] font-mono tabular-nums whitespace-nowrap truncate">—</div>
                         </div>
-
-                        <!-- Streamlined Precision Live Countdown Ticker -->
-                        <div class="pt-1 flex items-center justify-between gap-2">
-                            <span class="text-[10px] min-[375px]:text-xs font-medium text-gray-400 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
-                                Live Countdown
-                            </span>
-                            <div class="flex items-baseline gap-1 text-center font-mono">
-                                <span id="cnt-days" class="text-xs min-[375px]:text-sm sm:text-base font-bold text-white tabular-nums">-</span><span class="text-[9px] min-[375px]:text-[10px] text-gray-500 font-bold uppercase mr-1">d</span>
-                                <span class="text-gray-600 font-bold text-xs">:</span>
-                                <span id="cnt-hours" class="text-xs min-[375px]:text-sm sm:text-base font-bold text-white tabular-nums">-</span><span class="text-[9px] min-[375px]:text-[10px] text-gray-500 font-bold uppercase mr-1">h</span>
-                                <span class="text-gray-600 font-bold text-xs">:</span>
-                                <span id="cnt-mins" class="text-xs min-[375px]:text-sm sm:text-base font-bold text-white tabular-nums">-</span><span class="text-[9px] min-[375px]:text-[10px] text-gray-500 font-bold uppercase mr-1">m</span>
-                                <span class="text-gray-600 font-bold text-xs">:</span>
-                                <span id="cnt-secs" class="text-xs min-[375px]:text-sm sm:text-base font-bold text-cyan-300 tabular-nums">-</span><span class="text-[9px] min-[375px]:text-[10px] text-cyan-500/80 font-bold uppercase">s</span>
-                            </div>
+                        <div class="min-w-0">
+                            <div id="hero-stat-2-lbl" class="text-[11px] font-medium text-[#a1a1aa] uppercase tracking-[0.06em] mb-0.5 truncate">—</div>
+                            <div id="hero-stat-2-val" class="text-sm font-medium text-[#f5f5f7] font-mono tabular-nums whitespace-nowrap truncate">—</div>
                         </div>
-
+                        <div class="min-w-0">
+                            <div id="hero-stat-3-lbl" class="text-[11px] font-medium text-[#a1a1aa] uppercase tracking-[0.06em] mb-0.5 truncate">—</div>
+                            <div id="hero-stat-3-val" class="text-sm font-medium text-[#f5f5f7] font-mono tabular-nums whitespace-nowrap truncate">—</div>
+                        </div>
+                        <div class="min-w-0">
+                            <div id="hero-stat-4-lbl" class="text-[11px] font-medium text-[#a1a1aa] uppercase tracking-[0.06em] mb-0.5 truncate">—</div>
+                            <div id="hero-stat-4-val" class="text-xs sm:text-[13px] font-medium text-[#f5f5f7] leading-snug line-clamp-2">—</div>
+                        </div>
                     </div>
-
-                    <!-- Category Filter Segmented Tabs (Apple Weather / Flighty Dark Mode Style) -->
-                    <div class="celestial-filter-scroll flex items-center gap-1 p-1 rounded-xl bg-black/40 border border-white/10 mb-3 select-none touch-pan-x snap-x snap-mandatory">
-                        <button type="button" class="event-filter-btn active snap-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all min-h-[32px] text-center" data-category="all">
-                            All Events
-                        </button>
-                        <button type="button" class="event-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all min-h-[32px] text-center" data-category="lunar-eclipse">
-                            Lunar Eclipses
-                        </button>
-                        <button type="button" class="event-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all min-h-[32px] text-center" data-category="solar-eclipse">
-                            Solar Eclipses
-                        </button>
-                        <button type="button" class="event-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all min-h-[32px] text-center" data-category="supermoon">
-                            Supermoons
-                        </button>
-                        <button type="button" class="event-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all min-h-[32px] text-center" data-category="conjunction">
-                            Conjunctions
-                        </button>
-                    </div>
-
-                    <!-- Upcoming Events List Container -->
-                    <div id="celestial-events-list" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-0.5 custom-scrollbar">
-                        <!-- Dynamic event items rendered by JavaScript -->
-                    </div>
-
                 </div>
-            </div>
+
+                <!-- Category Filter Bar & Archive Toggle -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+                    <div class="celestial-filter-wrap">
+                        <div class="celestial-filter-scroll" role="tablist" aria-label="Filter celestial events">
+                            <button type="button" role="tab" aria-selected="true" tabindex="0" class="event-filter-btn active" data-category="all">
+                                All
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="event-filter-btn" data-category="lunar-eclipse">
+                                Lunar
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="event-filter-btn" data-category="solar-eclipse">
+                                Solar
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="event-filter-btn" data-category="supermoon">
+                                Supermoons
+                            </button>
+                            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="event-filter-btn" data-category="conjunction">
+                                Conjunctions
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" id="celestial-archive-toggle" class="celestial-archive-toggle self-start sm:self-auto shrink-0" aria-pressed="false">
+                        <span>Archive</span>
+                    </button>
+                </div>
+
+                <!-- Clean Upcoming-First Hairline Event Index (no hidden-scrollbar clipping) -->
+                <div id="celestial-events-list" class="divide-y divide-white/[0.06]" role="region" aria-label="Celestial event schedule">
+                    <!-- Dynamic hairline rows rendered by JavaScript -->
+                </div>
+
+                <!-- Expand/Collapse full upcoming or archive list without slicing text -->
+                <div id="celestial-events-footer" class="hidden pt-2 text-center border-t border-white/[0.08]">
+                    <button type="button" id="celestial-events-expand-btn" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg text-xs font-medium text-[#d4d4d8] hover:text-white hover:bg-white/[0.06] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                        Show all events
+                    </button>
+                </div>
+
+            </section>
 
             <!-- Next-Gen Celestial Date Selector (Lunar Time Machine Bar) -->
             <div class="flex justify-center mb-6" data-section="date-picker">
@@ -2478,95 +2759,89 @@
         </div>
     </div>
 
-    <!-- Interactive NASA SVS Eclipse Visualizer & Contact Phases Modal -->
-    <div id="nasa-svs-eclipse-modal" class="modal-overlay">
-        <div class="modal-content max-w-lg w-[92%] p-5 sm:p-6 overflow-y-auto max-h-[90vh]" style="border-radius: 28px; background: linear-gradient(165deg, rgba(28, 30, 42, 0.92) 0%, rgba(14, 16, 24, 0.96) 100%); backdrop-filter: blur(40px) saturate(200%); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);">
-            
-            <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
-                <div class="flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-full bg-[#0B3D91]/25 border border-blue-400/30 flex items-center justify-center p-1.5 flex-shrink-0 shadow-inner">
-                        <!-- Official NASA Meatball Insignia Vector SVG -->
-                        <svg class="w-full h-full" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="10" fill="#0B3D91" />
-                            <circle cx="6.5" cy="8" r="0.5" fill="#FFFFFF" />
-                            <circle cx="8.5" cy="6" r="0.4" fill="#FFFFFF" />
-                            <circle cx="15.5" cy="7" r="0.5" fill="#FFFFFF" />
-                            <circle cx="17.5" cy="9.5" r="0.4" fill="#FFFFFF" />
-                            <circle cx="7" cy="15.5" r="0.4" fill="#FFFFFF" />
-                            <circle cx="16.5" cy="15.5" r="0.5" fill="#FFFFFF" />
-                            <ellipse cx="12" cy="12" rx="9.5" ry="3.5" stroke="#FFFFFF" stroke-width="0.75" transform="rotate(-30 12 12)" fill="none" opacity="0.9" />
-                            <path d="M5.5 14.5L12 6.5L18.5 14.5L15 13L12 9.5L9 13Z" fill="#FC3D21" />
-                            <text x="12" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="4.8" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.3">NASA</text>
+    <!-- NASA GSFC / SVS Technical Briefing & Ephemeris Modal -->
+    <div id="nasa-svs-eclipse-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="svs-modal-title">
+        <div class="modal-content max-w-lg w-[92%] p-5 sm:p-6 overflow-y-auto max-h-[90vh]" style="border-radius: 16px; background: rgba(20, 20, 24, 0.96); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);">
+
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-white/10 mb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-lg bg-white/[0.06] border border-white/12 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-24 12 12)"/>
+                            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
                         </svg>
                     </span>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">NASA SVS Eclipse Visualizer</h3>
-                            <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">GSFC</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-semibold text-[#f5f5f7] tracking-tight truncate">NASA SVS Briefing</h3>
+                            <span class="px-1.5 py-0.5 rounded text-[10.5px] font-mono font-medium bg-white/[0.08] text-[#d4d4d8] border border-white/12 shrink-0">GSFC</span>
                         </div>
-                        <p class="text-xs text-gray-400">Scientific Visualization Studio • Dial-A-Moon Simulation</p>
+                        <p class="text-xs text-[#a1a1aa] truncate">Scientific Visualization Studio &bull; Ephemeris Notes</p>
                     </div>
                 </div>
-                <button type="button" id="nasa-svs-modal-close" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white flex items-center justify-center transition border border-white/10 focus:outline-none" title="Close">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" id="nasa-svs-modal-close" class="w-11 h-11 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-[#a1a1aa] hover:text-white flex items-center justify-center transition border border-white/10 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Close NASA SVS briefing">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
 
-            <!-- Dynamic Eclipse Selected Header -->
-            <div id="svs-eclipse-hero-display" class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-slate-950 via-black to-slate-950 p-4 border border-white/10 mb-4 text-center shadow-inner">
-                <div class="text-xs font-bold tracking-wider uppercase text-red-400 mb-1" id="svs-modal-tag">NASA SVS 4K SIMULATION</div>
-                <h4 class="text-base sm:text-lg font-bold text-white mb-0.5" id="svs-modal-title">Total Lunar Eclipse • Blood Moon</h4>
-                <p class="text-xs text-gray-300 mb-3" id="svs-modal-subtitle">Tuesday, March 3, 2026 • Peak Totality 11:34 UTC</p>
-                
-                <!-- Contact Timeline Visualizer -->
-                <div class="grid grid-cols-5 gap-1 text-xs text-gray-400 bg-white/[0.04] p-2.5 rounded-xl border border-white/5 mb-3.5">
-                    <div><span class="font-bold text-gray-200 block text-xs">P1</span> Penumbra Ingress</div>
-                    <div><span class="font-bold text-amber-300 block text-xs">U1</span> Partial Umbra</div>
-                    <div><span class="font-bold text-red-400 block text-xs">Max</span> Greatest Eclipse</div>
-                    <div><span class="font-bold text-amber-300 block text-xs">U4</span> Partial Egress</div>
-                    <div><span class="font-bold text-gray-200 block text-xs">P4</span> Penumbra Egress</div>
+            <!-- Dynamic Optical Preview & Event Header -->
+            <div id="svs-eclipse-hero-display" class="nasa-ephemeris-stage p-4 mb-4">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-4">
+                    <div id="svs-modal-plate" class="nasa-optical-plate w-28 h-28 shrink-0">
+                        <div id="svs-modal-svg-host" class="relative z-[2] w-full h-full"></div>
+                    </div>
+                    <div class="min-w-0 text-center sm:text-left">
+                        <div class="font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#a1a1aa] mb-1" id="svs-modal-tag">NASA GSFC EPHEMERIS</div>
+                        <h4 class="text-base sm:text-lg font-semibold text-[#f5f5f7] leading-snug mb-1" id="svs-modal-title">—</h4>
+                        <p class="text-xs text-[#a1a1aa] font-mono tabular-nums" id="svs-modal-subtitle">—</p>
+                    </div>
                 </div>
 
-                <div class="flex items-center justify-center gap-2">
-                    <button type="button" id="svs-time-travel-btn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 via-amber-600 to-red-600 hover:from-red-500 hover:to-amber-500 text-white text-xs font-semibold shadow-lg active:scale-95 transition flex items-center gap-2 border border-red-400/40">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <!-- Dynamic 5-Stage Contact / Milestone Strip -->
+                <div id="svs-contact-grid" class="grid grid-cols-5 gap-1 text-center bg-white/[0.03] p-2.5 rounded-lg border border-white/[0.08] mb-4">
+                    <!-- Populated dynamically per event category -->
+                </div>
+
+                <div class="flex items-center justify-center sm:justify-start">
+                    <button type="button" id="svs-time-travel-btn" class="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg bg-[#f5f5f7] hover:bg-white text-[#09090b] text-xs font-semibold tracking-wide transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
-                        <span>Simulate Eclipse in Time Machine</span>
+                        <span id="svs-time-travel-label">Simulate on Moon</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Eclipse Physics & Visibility Details -->
-            <div class="space-y-2.5 text-xs text-gray-300">
-                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                    <div class="font-semibold text-gray-200 mb-1 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                        Blood Moon Rayleigh Scattering
+            <!-- Dynamic Physics & Visibility Briefing -->
+            <div class="space-y-2.5 text-xs text-[#d4d4d8]">
+                <div class="p-3.5 rounded-lg bg-white/[0.03] border border-white/[0.08]">
+                    <div id="svs-physics-title" class="font-semibold text-[#f5f5f7] mb-1">
+                        Physical Mechanism
                     </div>
-                    <p class="text-gray-400 text-xs leading-relaxed">
-                        During totality, direct sunlight is blocked by Earth. Sunlight refracted through Earth's atmosphere undergoes Rayleigh scattering ($\sigma \propto \lambda^{-4}$), projecting sunsets and sunrises across the globe onto the lunar regolith as a deep copper-red hue.
+                    <p id="svs-physics-body" class="text-[#a1a1aa] text-xs leading-relaxed">
+                        —
                     </p>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                    <div class="font-semibold text-gray-200 mb-1 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-                        Global Visibility Path
+                <div class="p-3.5 rounded-lg bg-white/[0.03] border border-white/[0.08]">
+                    <div class="font-semibold text-[#f5f5f7] mb-1">
+                        Visibility Corridor
                     </div>
-                    <p id="svs-visibility-text" class="text-gray-400 text-xs leading-relaxed">
-                        Visible across Asia, Australia, the Pacific Basin, the Americas, and Western Europe.
+                    <p id="svs-visibility-text" class="text-[#a1a1aa] text-xs leading-relaxed">
+                        —
                     </p>
                 </div>
             </div>
 
             <!-- Official NASA SVS Attribution Footer -->
-            <div class="text-[11px] text-gray-400 mt-3 pt-2.5 border-t border-white/10 flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1.5">
-                <span>Scientific Visualization Studio / Goddard Space Flight Center</span>
-                <a href="https://svs.gsfc.nasa.gov" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 font-medium inline-flex items-center gap-1 transition">
+            <div class="text-[11px] text-[#a1a1aa] mt-4 pt-3 border-t border-white/10 flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-2">
+                <span>Scientific Visualization Studio &bull; Goddard Space Flight Center</span>
+                <a href="https://svs.gsfc.nasa.gov" target="_blank" rel="noopener noreferrer" class="text-[#f5f5f7] hover:underline font-medium inline-flex items-center gap-1 whitespace-nowrap min-h-[36px] py-1">
                     svs.gsfc.nasa.gov
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
                 </a>
             </div>
         </div>
@@ -5019,270 +5294,608 @@
         }
 
         // =========================================================================
-        // ASTRONOMICAL CELESTIAL EVENTS & ECLIPSE COUNTDOWN ENGINE (2025-2030)
-        // NASA SVS & Dial-A-Moon Simulation, Real-time Countdown & Time Machine Hooks
+        // ASTRONOMICAL CELESTIAL EVENTS & ECLIPSES ENGINE (2025-2029)
+        // Verified NASA GSFC / Fred Espenak Ephemeris, Optical Stage & SVS Briefing
         // =========================================================================
         const CELESTIAL_EVENTS = [
-            // --- Lunar Eclipses ---
+            // --- 2025 ---
             {
                 id: "le-2025-03-14",
                 category: "lunar-eclipse",
-                title: "Total Lunar Eclipse (Blood Moon)",
-                date: new Date("2025-03-14T06:59:56Z"),
-                endDate: new Date("2025-03-14T10:25:00Z"),
+                subtype: "total",
+                title: "Total Lunar Eclipse",
+                startDate: new Date("2025-03-14T03:57:00Z"),
+                date: new Date("2025-03-14T06:58:42Z"),
+                endDate: new Date("2025-03-14T10:00:00Z"),
                 type: "Total Lunar Eclipse",
-                badge: "TOTAL LUNAR ECLIPSE",
-                badgeClass: "bg-red-500/20 text-red-300 border-red-500/40 blood-moon-glow",
+                badge: "LUNAR ECLIPSE • TOTAL",
+                umbralMag: 1.178,
                 magnitude: "1.18",
                 saros: "123",
-                duration: "65m Totality",
-                visibility: "Americas, Pacific, Western Europe & West Africa",
-                description: "Spectacular Total Lunar Eclipse with deep copper-red Blood Moon totality lasting 65 minutes.",
-                isTotality: true,
-                isEclipse: true
+                duration: "65m Total",
+                fullDuration: "3h 38m Umbral",
+                visibility: "Americas, Pacific, Western Europe",
+                summaryMeta: "Umbral 1.18 • Saros 123 • 65m Total",
+                description: "Total lunar eclipse passing through Earth's northern umbra with 65 minutes of totality.",
+                isTotality: true
+            },
+            {
+                id: "cj-2025-08-12",
+                category: "conjunction",
+                subtype: "appulse",
+                title: "Venus & Jupiter Conjunction",
+                startDate: new Date("2025-08-12T01:00:00Z"),
+                date: new Date("2025-08-12T03:00:00Z"),
+                endDate: new Date("2025-08-12T06:00:00Z"),
+                type: "Planetary Conjunction",
+                badge: "CONJUNCTION • APPULSE",
+                sepDeg: 0.80,
+                magnitude: "0.80° (48′)",
+                saros: "Morning Sky",
+                duration: "Dawn Twilight",
+                visibility: "Eastern Dawn Horizon",
+                summaryMeta: "Sep 0.80° (48′) • Morning Sky",
+                description: "Close pre-dawn pairing of Venus and Jupiter within 48 arcminutes.",
+                isTotality: false
             },
             {
                 id: "le-2025-09-07",
                 category: "lunar-eclipse",
-                title: "Total Lunar Eclipse (Blood Moon)",
-                date: new Date("2025-09-07T18:12:58Z"),
-                endDate: new Date("2025-09-07T21:40:00Z"),
+                subtype: "total",
+                title: "Total Lunar Eclipse",
+                startDate: new Date("2025-09-07T15:28:00Z"),
+                date: new Date("2025-09-07T18:11:43Z"),
+                endDate: new Date("2025-09-07T20:55:00Z"),
                 type: "Total Lunar Eclipse",
-                badge: "TOTAL LUNAR ECLIPSE",
-                badgeClass: "bg-red-500/20 text-red-300 border-red-500/40 blood-moon-glow",
+                badge: "LUNAR ECLIPSE • TOTAL",
+                umbralMag: 1.362,
                 magnitude: "1.36",
                 saros: "128",
-                duration: "82m Totality",
-                visibility: "Europe, Africa, Asia, Australia, Indian Ocean",
-                description: "Long-duration Total Lunar Eclipse with 82 minutes of deep totality.",
-                isTotality: true,
-                isEclipse: true
+                duration: "82m Total",
+                fullDuration: "3h 29m Umbral",
+                visibility: "Europe, Africa, Asia, Australia",
+                summaryMeta: "Umbral 1.36 • Saros 128 • 82m Total",
+                description: "Long-duration total lunar eclipse featuring 82 minutes of deep umbral totality.",
+                isTotality: true
             },
             {
-                id: "le-2026-03-03",
-                category: "lunar-eclipse",
-                title: "Total Lunar Eclipse (Blood Moon)",
-                date: new Date("2026-03-03T11:34:52Z"),
-                endDate: new Date("2026-03-03T14:55:00Z"),
-                type: "Total Lunar Eclipse",
-                badge: "TOTAL LUNAR ECLIPSE",
-                badgeClass: "bg-red-500/20 text-red-300 border-red-500/40 blood-moon-glow",
-                magnitude: "1.15",
-                saros: "133",
-                duration: "58m Totality",
-                visibility: "Asia, Australia, Pacific, Americas",
-                description: "Prime Total Lunar Eclipse observable across the Pacific Rim, Americas, and Eastern Asia.",
-                isTotality: true,
-                isEclipse: true
+                id: "sm-2025-11-05",
+                category: "supermoon",
+                subtype: "perigee",
+                title: "Beaver Supermoon",
+                startDate: new Date("2025-11-05T07:00:00Z"),
+                date: new Date("2025-11-05T13:19:00Z"),
+                endDate: new Date("2025-11-06T06:00:00Z"),
+                type: "Perigee Supermoon",
+                badge: "PERIGEE SYZYGY • 2025 PEAK",
+                distanceKm: 356980,
+                sizeGainPct: 13.7,
+                magnitude: "+13.7% Ø",
+                saros: "356,980 km",
+                duration: "Full Perigee",
+                visibility: "Global Night Sky",
+                summaryMeta: "356,980 km • +13.7% vs Apogee",
+                description: "Closest Full Moon of 2025 at 356,980 km geocentric distance.",
+                isTotality: false
             },
-            {
-                id: "le-2026-08-28",
-                category: "lunar-eclipse",
-                title: "Partial Lunar Eclipse",
-                date: new Date("2026-08-28T04:14:04Z"),
-                endDate: new Date("2026-08-28T07:30:00Z"),
-                type: "Partial Lunar Eclipse",
-                badge: "PARTIAL LUNAR ECLIPSE",
-                badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-                magnitude: "0.93",
-                saros: "138",
-                duration: "198m Partial",
-                visibility: "Americas, Europe, Africa, Atlantic, Pacific",
-                description: "Deep 93% partial lunar eclipse with dramatic umbral shading across the lunar south.",
-                isTotality: false,
-                isEclipse: true
-            },
-            {
-                id: "le-2028-12-31",
-                category: "lunar-eclipse",
-                title: "New Year's Eve Total Lunar Eclipse",
-                date: new Date("2028-12-31T16:53:16Z"),
-                endDate: new Date("2028-12-31T20:20:00Z"),
-                type: "Total Lunar Eclipse",
-                badge: "BLUE BLOOD MOON",
-                badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/40 blood-moon-glow",
-                magnitude: "1.25",
-                saros: "125",
-                duration: "71m Totality",
-                visibility: "Asia, Australia, Pacific, Western North America, Europe",
-                description: "Rare New Year's Eve Total Lunar Eclipse occurring on the second Full Moon of December.",
-                isTotality: true,
-                isEclipse: true
-            },
-            {
-                id: "le-2029-06-26",
-                category: "lunar-eclipse",
-                title: "Century Peak Total Lunar Eclipse",
-                date: new Date("2029-06-26T03:23:22Z"),
-                endDate: new Date("2029-06-26T07:00:00Z"),
-                type: "Total Lunar Eclipse",
-                badge: "PEAK TOTALITY (102m)",
-                badgeClass: "bg-red-500/20 text-red-300 border-red-500/40 blood-moon-glow",
-                magnitude: "1.84",
-                saros: "130",
-                duration: "102m Totality",
-                visibility: "Americas, Atlantic, Europe, Africa",
-                description: "Ultra-deep Total Lunar Eclipse passing dead-center through Earth's umbral core.",
-                isTotality: true,
-                isEclipse: true
-            },
-            // --- Solar Eclipses ---
+
+            // --- 2026 ---
             {
                 id: "se-2026-02-17",
                 category: "solar-eclipse",
-                title: "Annular Solar Eclipse (Ring of Fire)",
+                subtype: "annular",
+                title: "Annular Solar Eclipse",
+                startDate: new Date("2026-02-17T09:56:00Z"),
                 date: new Date("2026-02-17T12:13:06Z"),
-                endDate: new Date("2026-02-17T14:30:00Z"),
+                endDate: new Date("2026-02-17T14:27:00Z"),
                 type: "Annular Solar Eclipse",
-                badge: "RING OF FIRE",
-                badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+                badge: "SOLAR ECLIPSE • ANNULAR",
+                solarMag: 0.963,
                 magnitude: "0.96",
                 saros: "121",
                 duration: "2m 20s",
                 visibility: "Antarctica, South Atlantic",
-                description: "Dramatic Ring of Fire solar eclipse path sweeping over the Antarctic ice sheet.",
-                isTotality: false,
-                isEclipse: true
+                summaryMeta: "Mag 0.96 • Saros 121 • 2m 20s",
+                description: "Annular eclipse track crossing East Antarctica and the Southern Ocean.",
+                isTotality: false
+            },
+            {
+                id: "le-2026-03-03",
+                category: "lunar-eclipse",
+                subtype: "total",
+                title: "Total Lunar Eclipse",
+                startDate: new Date("2026-03-03T08:44:00Z"),
+                date: new Date("2026-03-03T11:33:37Z"),
+                endDate: new Date("2026-03-03T14:23:00Z"),
+                type: "Total Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • TOTAL",
+                umbralMag: 1.151,
+                magnitude: "1.15",
+                saros: "133",
+                duration: "58m Total",
+                fullDuration: "3h 27m Umbral",
+                visibility: "Asia, Australia, Pacific, Americas",
+                summaryMeta: "Umbral 1.15 • Saros 133 • 58m Total",
+                description: "Total lunar eclipse crossing the Pacific basin, western Americas, and eastern Asia.",
+                isTotality: true
             },
             {
                 id: "se-2026-08-12",
                 category: "solar-eclipse",
+                subtype: "total",
                 title: "Total Solar Eclipse",
-                date: new Date("2026-08-12T17:47:06Z"),
-                endDate: new Date("2026-08-12T19:30:00Z"),
+                startDate: new Date("2026-08-12T15:34:00Z"),
+                date: new Date("2026-08-12T17:45:58Z"),
+                endDate: new Date("2026-08-12T19:57:00Z"),
                 type: "Total Solar Eclipse",
-                badge: "TOTAL SOLAR ECLIPSE",
-                badgeClass: "bg-orange-500/20 text-orange-300 border-orange-500/40",
+                badge: "SOLAR ECLIPSE • TOTAL",
+                solarMag: 1.039,
                 magnitude: "1.04",
                 saros: "126",
                 duration: "2m 18s",
-                visibility: "Greenland, Iceland, Northern Spain (A Coruña, Bilbao, Palma)",
-                description: "The Great European Total Solar Eclipse crossing Iceland and Spanish sunset skies.",
-                isTotality: true,
-                isEclipse: true
-            },
-            {
-                id: "se-2027-08-02",
-                category: "solar-eclipse",
-                title: "The Great North African Total Solar Eclipse",
-                date: new Date("2027-08-02T10:07:50Z"),
-                endDate: new Date("2027-08-02T12:45:00Z"),
-                type: "Total Solar Eclipse",
-                badge: "MAX TOTALITY (6m 23s)",
-                badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-                magnitude: "1.08",
-                saros: "136",
-                duration: "6m 23s",
-                visibility: "Southern Spain, Morocco, Algeria, Tunisia, Libya, Egypt (Luxor), Saudi Arabia",
-                description: "One of the longest total solar eclipses of the 21st century with over 6 minutes of totality.",
-                isTotality: true,
-                isEclipse: true
-            },
-            // --- Supermoons ---
-            {
-                id: "sm-2025-11-05",
-                category: "supermoon",
-                title: "Closest Supermoon of 2025 (Beaver Moon)",
-                date: new Date("2025-11-05T13:19:00Z"),
-                endDate: new Date("2025-11-06T06:00:00Z"),
-                type: "Perigee Supermoon",
-                badge: "PERIGEE SUPERMOON",
-                badgeClass: "bg-blue-500/20 text-blue-300 border-blue-500/40",
-                magnitude: "+14% Size",
-                saros: "Perigee 356,980 km",
-                duration: "Full Perigee Disk",
-                visibility: "Global Night Sky",
-                description: "Closest Full Moon of 2025 at 356,980 km with peak brightness boost (+30%).",
-                isTotality: false,
-                isEclipse: false
-            },
-            {
-                id: "sm-2026-12-24",
-                category: "supermoon",
-                title: "Christmas Eve Supermoon",
-                date: new Date("2026-12-24T01:28:00Z"),
-                endDate: new Date("2026-12-24T18:00:00Z"),
-                type: "Perigee Supermoon",
-                badge: "CHRISTMAS SUPERMOON",
-                badgeClass: "bg-blue-500/20 text-blue-300 border-blue-500/40",
-                magnitude: "+14.2% Size",
-                saros: "Perigee 356,740 km",
-                duration: "Full Perigee Disk",
-                visibility: "Global Night Sky",
-                description: "Closest and largest Supermoon of 2026 illuminating Christmas Eve at 356,740 km.",
-                isTotality: false,
-                isEclipse: false
-            },
-            {
-                id: "sm-2028-02-10",
-                category: "supermoon",
-                title: "Mega Snow Supermoon of 2028",
-                date: new Date("2028-02-10T15:00:00Z"),
-                endDate: new Date("2028-02-11T08:00:00Z"),
-                type: "Perigee Supermoon",
-                badge: "PERIGEE 356,677 km",
-                badgeClass: "bg-blue-500/20 text-blue-300 border-blue-500/40",
-                magnitude: "+14.3% Size",
-                saros: "Perigee 356,677 km",
-                duration: "Full Perigee Disk",
-                visibility: "Global Night Sky",
-                description: "Spectacular Snow Supermoon reaching closest lunar orbital perigee of the decade.",
-                isTotality: false,
-                isEclipse: false
-            },
-            // --- Conjunctions ---
-            {
-                id: "cj-2025-08-12",
-                category: "conjunction",
-                title: "Venus & Jupiter Conjunction",
-                date: new Date("2025-08-12T03:00:00Z"),
-                endDate: new Date("2025-08-12T06:00:00Z"),
-                type: "Planetary Conjunction",
-                badge: "PLANETARY CONJUNCTION",
-                badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-                magnitude: "Sep: 0.8°",
-                saros: "Morning Sky",
-                duration: "Dawn Twilight",
-                visibility: "Global Eastern Dawn Horizon",
-                description: "Ultra-bright close pairing of the two brightest planets within 48 arcminutes.",
-                isTotality: false,
-                isEclipse: false
+                visibility: "Greenland, Iceland, Northern Spain",
+                summaryMeta: "Mag 1.04 • Saros 126 • 2m 18s",
+                description: "Path of totality sweeping across eastern Greenland, western Iceland, and northern Spain.",
+                isTotality: false
             },
             {
                 id: "cj-2026-08-27",
                 category: "conjunction",
-                title: "Mercury & Jupiter Ultra-Close Conjunction",
+                subtype: "appulse",
+                title: "Mercury & Jupiter Conjunction",
+                startDate: new Date("2026-08-27T17:00:00Z"),
                 date: new Date("2026-08-27T19:00:00Z"),
                 endDate: new Date("2026-08-27T23:00:00Z"),
                 type: "Planetary Conjunction",
-                badge: "PLANETARY CONJUNCTION",
-                badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-                magnitude: "Sep: 0.4°",
+                badge: "CONJUNCTION • APPULSE",
+                sepDeg: 0.40,
+                magnitude: "0.40° (24′)",
                 saros: "Evening Sky",
                 duration: "Dusk Twilight",
                 visibility: "Western Horizon at Sunset",
-                description: "Rare 24 arcminute close approach between swift Mercury and giant Jupiter.",
-                isTotality: false,
-                isEclipse: false
+                summaryMeta: "Sep 0.40° (24′) • Evening Sky",
+                description: "Tight 24-arcminute dusk pairing of Mercury and Jupiter.",
+                isTotality: false
+            },
+            {
+                id: "le-2026-08-28",
+                category: "lunar-eclipse",
+                subtype: "partial",
+                title: "Deep Partial Lunar Eclipse",
+                startDate: new Date("2026-08-28T01:23:00Z"),
+                date: new Date("2026-08-28T04:12:49Z"),
+                endDate: new Date("2026-08-28T07:02:00Z"),
+                type: "Partial Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • PARTIAL",
+                umbralMag: 0.930,
+                magnitude: "0.93",
+                saros: "138",
+                duration: "3h 18m Partial",
+                fullDuration: "3h 18m Umbral",
+                visibility: "Americas, Europe, Africa, Atlantic",
+                summaryMeta: "Umbral 0.93 • Saros 138 • 3h 18m",
+                description: "Near-total 93% partial lunar eclipse leaving only a narrow sunlit northern rim.",
+                isTotality: false
+            },
+            {
+                id: "sm-2026-12-24",
+                category: "supermoon",
+                subtype: "perigee",
+                title: "Christmas Eve Supermoon",
+                startDate: new Date("2026-12-23T19:00:00Z"),
+                date: new Date("2026-12-24T01:28:00Z"),
+                endDate: new Date("2026-12-24T18:00:00Z"),
+                type: "Perigee Supermoon",
+                badge: "PERIGEE SYZYGY • 2026 PEAK",
+                distanceKm: 356740,
+                sizeGainPct: 14.2,
+                magnitude: "+14.2% Ø",
+                saros: "356,740 km",
+                duration: "Full Perigee",
+                visibility: "Global Night Sky",
+                summaryMeta: "356,740 km • +14.2% vs Apogee",
+                description: "Closest and brightest Full Moon of 2026 reaching syzygy at 356,740 km.",
+                isTotality: false
+            },
+
+            // --- 2027 ---
+            {
+                id: "sm-2027-01-22",
+                category: "supermoon",
+                subtype: "perigee",
+                title: "Wolf Supermoon",
+                startDate: new Date("2027-01-22T06:00:00Z"),
+                date: new Date("2027-01-22T12:17:00Z"),
+                endDate: new Date("2027-01-23T04:00:00Z"),
+                type: "Perigee Supermoon",
+                badge: "PERIGEE SYZYGY • 2027 PEAK",
+                distanceKm: 357644,
+                sizeGainPct: 13.5,
+                magnitude: "+13.5% Ø",
+                saros: "357,644 km",
+                duration: "Full Perigee",
+                visibility: "Global Night Sky",
+                summaryMeta: "357,644 km • +13.5% vs Apogee",
+                description: "Closest Full Moon of 2027 at 357,644 km geocentric distance.",
+                isTotality: false
+            },
+            {
+                id: "se-2027-02-06",
+                category: "solar-eclipse",
+                subtype: "annular",
+                title: "Annular Solar Eclipse",
+                startDate: new Date("2027-02-06T12:57:00Z"),
+                date: new Date("2027-02-06T16:00:48Z"),
+                endDate: new Date("2027-02-06T19:01:00Z"),
+                type: "Annular Solar Eclipse",
+                badge: "SOLAR ECLIPSE • ANNULAR",
+                solarMag: 0.928,
+                magnitude: "0.93",
+                saros: "131",
+                duration: "7m 51s",
+                visibility: "Chile, Argentina, Atlantic, W. Africa",
+                summaryMeta: "Mag 0.93 • Saros 131 • 7m 51s",
+                description: "Long-duration annular eclipse sweeping from southern South America to West Africa.",
+                isTotality: false
+            },
+            {
+                id: "le-2027-02-20",
+                category: "lunar-eclipse",
+                subtype: "penumbral",
+                title: "Deep Penumbral Lunar Eclipse",
+                startDate: new Date("2027-02-20T21:12:00Z"),
+                date: new Date("2027-02-20T23:12:51Z"),
+                endDate: new Date("2027-02-21T01:13:00Z"),
+                type: "Penumbral Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • PENUMBRAL",
+                umbralMag: -0.057,
+                penumbralMag: 0.927,
+                magnitude: "0.93 Pen.",
+                saros: "143",
+                duration: "4h 01m",
+                fullDuration: "4h 01m Penumbral",
+                visibility: "Americas, Europe, Africa, W. Asia",
+                summaryMeta: "Pen. 0.93 • Saros 143 • 4h 01m",
+                description: "Deep penumbral eclipse grazing within 0.06 lunar diameters of Earth's umbral edge.",
+                isTotality: false
+            },
+            {
+                id: "cj-2027-05-08",
+                category: "conjunction",
+                subtype: "appulse",
+                title: "Venus & Saturn Conjunction",
+                startDate: new Date("2027-05-07T22:00:00Z"),
+                date: new Date("2027-05-08T01:08:00Z"),
+                endDate: new Date("2027-05-08T06:00:00Z"),
+                type: "Planetary Conjunction",
+                badge: "CONJUNCTION • APPULSE",
+                sepDeg: 0.65,
+                magnitude: "0.65° (39′)",
+                saros: "Morning Sky",
+                duration: "Dawn Twilight",
+                visibility: "Eastern Dawn Horizon",
+                summaryMeta: "Sep 0.65° (39′) • Morning Sky",
+                description: "Venus passes 39 arcminutes north of Saturn low above the eastern pre-dawn horizon.",
+                isTotality: false
+            },
+            {
+                id: "se-2027-08-02",
+                category: "solar-eclipse",
+                subtype: "total",
+                title: "Great North African Total Solar Eclipse",
+                startDate: new Date("2027-08-02T07:30:00Z"),
+                date: new Date("2027-08-02T10:07:50Z"),
+                endDate: new Date("2027-08-02T12:44:00Z"),
+                type: "Total Solar Eclipse",
+                badge: "SOLAR ECLIPSE • TOTAL",
+                solarMag: 1.079,
+                magnitude: "1.08",
+                saros: "136",
+                duration: "6m 23s",
+                visibility: "S. Spain, Morocco, Egypt (Luxor), Arabia",
+                summaryMeta: "Mag 1.08 • Saros 136 • 6m 23s",
+                description: "Longest land-accessible total solar eclipse of the 21st century (6m 23s near Luxor).",
+                isTotality: false
+            },
+            {
+                id: "cj-2027-11-25",
+                category: "conjunction",
+                subtype: "appulse",
+                title: "Venus & Mars Close Conjunction",
+                startDate: new Date("2027-11-24T22:00:00Z"),
+                date: new Date("2027-11-25T01:41:00Z"),
+                endDate: new Date("2027-11-25T06:00:00Z"),
+                type: "Planetary Conjunction",
+                badge: "CONJUNCTION • ULTRA-CLOSE",
+                sepDeg: 0.30,
+                magnitude: "0.30° (18′)",
+                saros: "Evening Sky",
+                duration: "Dusk Twilight",
+                visibility: "Southwestern Dusk Horizon",
+                summaryMeta: "Sep 0.30° (18′) • Evening Sky",
+                description: "Exceptionally tight 18-arcminute conjunction of Venus and Mars visible in one binocular field.",
+                isTotality: false
+            },
+
+            // --- 2028 ---
+            {
+                id: "le-2028-01-12",
+                category: "lunar-eclipse",
+                subtype: "partial",
+                title: "Partial Lunar Eclipse",
+                startDate: new Date("2028-01-12T02:07:00Z"),
+                date: new Date("2028-01-12T04:12:57Z"),
+                endDate: new Date("2028-01-12T06:18:00Z"),
+                type: "Partial Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • PARTIAL",
+                umbralMag: 0.066,
+                magnitude: "0.07",
+                saros: "115",
+                duration: "56m Partial",
+                fullDuration: "4h 10m Penumbral",
+                visibility: "Americas, Europe, Africa",
+                summaryMeta: "Umbral 0.07 • Saros 115 • 56m",
+                description: "Subtle umbral graze clipping the southern lunar limb during January's Full Wolf Moon.",
+                isTotality: false
+            },
+            {
+                id: "se-2028-01-26",
+                category: "solar-eclipse",
+                subtype: "annular",
+                title: "Annular Solar Eclipse",
+                startDate: new Date("2028-01-26T12:04:00Z"),
+                date: new Date("2028-01-26T15:08:59Z"),
+                endDate: new Date("2028-01-26T18:10:00Z"),
+                type: "Annular Solar Eclipse",
+                badge: "SOLAR ECLIPSE • ANNULAR",
+                solarMag: 0.921,
+                magnitude: "0.92",
+                saros: "141",
+                duration: "10m 27s",
+                visibility: "Ecuador, Peru, Brazil, Spain, Portugal",
+                summaryMeta: "Mag 0.92 • Saros 141 • 10m 27s",
+                description: "Remarkably long 10m 27s annular solar eclipse crossing South America and the Iberian sunset.",
+                isTotality: false
+            },
+            {
+                id: "sm-2028-02-10",
+                category: "supermoon",
+                subtype: "perigee",
+                title: "Snow Supermoon",
+                startDate: new Date("2028-02-10T09:00:00Z"),
+                date: new Date("2028-02-10T15:04:00Z"),
+                endDate: new Date("2028-02-11T08:00:00Z"),
+                type: "Perigee Supermoon",
+                badge: "PERIGEE SYZYGY • 2028 PEAK",
+                distanceKm: 356720,
+                sizeGainPct: 14.3,
+                magnitude: "+14.3% Ø",
+                saros: "356,720 km",
+                duration: "Full Perigee",
+                visibility: "Global Night Sky",
+                summaryMeta: "356,720 km • +14.3% vs Apogee",
+                description: "Closest Full Moon of 2028 and one of the closest perigee syzygies of the decade.",
+                isTotality: false
+            },
+            {
+                id: "sm-2028-03-11",
+                category: "supermoon",
+                subtype: "perigee",
+                title: "Worm Supermoon",
+                startDate: new Date("2028-03-10T19:00:00Z"),
+                date: new Date("2028-03-11T01:06:00Z"),
+                endDate: new Date("2028-03-11T16:00:00Z"),
+                type: "Perigee Supermoon",
+                badge: "PERIGEE SYZYGY • SUPERMOON",
+                distanceKm: 358074,
+                sizeGainPct: 13.4,
+                magnitude: "+13.4% Ø",
+                saros: "358,074 km",
+                duration: "Full Perigee",
+                visibility: "Global Night Sky",
+                summaryMeta: "358,074 km • +13.4% vs Apogee",
+                description: "Consecutive spring perigee Full Moon at 358,074 km from Earth's center.",
+                isTotality: false
+            },
+            {
+                id: "le-2028-07-06",
+                category: "lunar-eclipse",
+                subtype: "partial",
+                title: "Partial Lunar Eclipse",
+                startDate: new Date("2028-07-06T15:44:00Z"),
+                date: new Date("2028-07-06T18:19:41Z"),
+                endDate: new Date("2028-07-06T20:55:00Z"),
+                type: "Partial Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • PARTIAL",
+                umbralMag: 0.389,
+                magnitude: "0.39",
+                saros: "120",
+                duration: "2h 21m Partial",
+                fullDuration: "5h 10m Penumbral",
+                visibility: "Europe, Africa, Asia, Australia",
+                summaryMeta: "Umbral 0.39 • Saros 120 • 2h 21m",
+                description: "Moderate partial lunar eclipse darkening 39% of the lunar diameter.",
+                isTotality: false
+            },
+            {
+                id: "se-2028-07-22",
+                category: "solar-eclipse",
+                subtype: "total",
+                title: "Sydney Total Solar Eclipse",
+                startDate: new Date("2028-07-22T00:28:00Z"),
+                date: new Date("2028-07-22T02:56:40Z"),
+                endDate: new Date("2028-07-22T05:25:00Z"),
+                type: "Total Solar Eclipse",
+                badge: "SOLAR ECLIPSE • TOTAL",
+                solarMag: 1.056,
+                magnitude: "1.06",
+                saros: "146",
+                duration: "5m 10s",
+                visibility: "Australia (incl. Sydney), New Zealand",
+                summaryMeta: "Mag 1.06 • Saros 146 • 5m 10s",
+                description: "Spectacular total solar eclipse crossing the Australian continent directly over Sydney.",
+                isTotality: false
+            },
+            {
+                id: "cj-2028-11-09",
+                category: "conjunction",
+                subtype: "appulse",
+                title: "Venus & Jupiter Conjunction",
+                startDate: new Date("2028-11-09T15:00:00Z"),
+                date: new Date("2028-11-09T19:03:00Z"),
+                endDate: new Date("2028-11-10T03:00:00Z"),
+                type: "Planetary Conjunction",
+                badge: "CONJUNCTION • APPULSE",
+                sepDeg: 0.62,
+                magnitude: "0.62° (37′)",
+                saros: "Morning Sky",
+                duration: "Dawn Twilight",
+                visibility: "Eastern Dawn Horizon",
+                summaryMeta: "Sep 0.62° (37′) • Morning Sky",
+                description: "Brilliant pairing of the two brightest planets within 37 arcminutes.",
+                isTotality: false
+            },
+            {
+                id: "le-2028-12-31",
+                category: "lunar-eclipse",
+                subtype: "total",
+                title: "New Year's Eve Total Lunar Eclipse",
+                startDate: new Date("2028-12-31T14:04:00Z"),
+                date: new Date("2028-12-31T16:51:57Z"),
+                endDate: new Date("2028-12-31T19:40:00Z"),
+                type: "Total Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • TOTAL",
+                umbralMag: 1.246,
+                magnitude: "1.25",
+                saros: "125",
+                duration: "71m Total",
+                fullDuration: "3h 29m Umbral",
+                visibility: "Asia, Australia, Europe, Africa, Pacific",
+                summaryMeta: "Umbral 1.25 • Saros 125 • 71m Total",
+                description: "Rare New Year's Eve total lunar eclipse lasting 71 minutes in totality.",
+                isTotality: true
+            },
+
+            // --- 2029 ---
+            {
+                id: "le-2029-06-26",
+                category: "lunar-eclipse",
+                subtype: "total",
+                title: "Deepest Total Lunar Eclipse of Decade",
+                startDate: new Date("2029-06-26T00:34:00Z"),
+                date: new Date("2029-06-26T03:22:05Z"),
+                endDate: new Date("2029-06-26T06:09:00Z"),
+                type: "Total Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • CENTRAL TOTAL",
+                umbralMag: 1.844,
+                magnitude: "1.84",
+                saros: "130",
+                duration: "102m Total",
+                fullDuration: "5h 35m Penumbral",
+                visibility: "Americas, Atlantic, Europe, Africa",
+                summaryMeta: "Umbral 1.84 • Saros 130 • 102m Total",
+                description: "Near-central transit through Earth's umbral core delivering 102 minutes of totality.",
+                isTotality: true
+            },
+            {
+                id: "cj-2029-07-20",
+                category: "conjunction",
+                subtype: "appulse",
+                title: "Mars & Jupiter Conjunction",
+                startDate: new Date("2029-07-20T14:00:00Z"),
+                date: new Date("2029-07-20T18:00:00Z"),
+                endDate: new Date("2029-07-21T01:00:00Z"),
+                type: "Planetary Conjunction",
+                badge: "CONJUNCTION • APPULSE",
+                sepDeg: 1.78,
+                magnitude: "1.78° (1°47′)",
+                saros: "Evening Sky",
+                duration: "Dusk Twilight",
+                visibility: "Southwestern Sky (Virgo)",
+                summaryMeta: "Sep 1.78° (1°47′) • Evening Sky",
+                description: "Evening pairing of Mars and Jupiter in the constellation Virgo.",
+                isTotality: false
+            },
+            {
+                id: "le-2029-12-20",
+                category: "lunar-eclipse",
+                subtype: "total",
+                title: "Solstice Total Lunar Eclipse",
+                startDate: new Date("2029-12-20T19:55:00Z"),
+                date: new Date("2029-12-20T22:41:54Z"),
+                endDate: new Date("2029-12-21T01:28:00Z"),
+                type: "Total Lunar Eclipse",
+                badge: "LUNAR ECLIPSE • TOTAL",
+                umbralMag: 1.117,
+                magnitude: "1.12",
+                saros: "135",
+                duration: "54m Total",
+                fullDuration: "3h 33m Umbral",
+                visibility: "Americas, Europe, Africa, W. Asia",
+                summaryMeta: "Umbral 1.12 • Saros 135 • 54m Total",
+                description: "December solstice-eve total lunar eclipse with 54 minutes of umbral totality.",
+                isTotality: true
             }
         ];
 
+        const NASA_SVS_FULL_MOON_URL = (typeof moonPhaseImages !== 'undefined' && moonPhaseImages[14])
+            ? moonPhaseImages[14]
+            : 'https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/730x730_1x1_30p/moon.3164.jpg';
+
+        const CELESTIAL_DEFAULT_VISIBLE_ROWS = 6;
         let activeEventCategory = "all";
         let activeFeaturedEvent = null;
+        let inspectedEventId = null;
+        let showArchiveEvents = false;
+        let showAllCategoryRows = false;
+        let lastStageEventId = null;
+        let lastSvsModalTrigger = null;
         let countdownTickerInterval = null;
+
+        function escapeCelestialHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
+
+        function getEventStartTime(ev) {
+            return (ev.startDate || ev.date).getTime();
+        }
+
+        function getEventEndTime(ev) {
+            return (ev.endDate || new Date(ev.date.getTime() + 3 * 3600000)).getTime();
+        }
+
+        function isEventInProgress(ev, nowTime = Date.now()) {
+            return nowTime >= getEventStartTime(ev) && nowTime <= getEventEndTime(ev);
+        }
 
         function getNextCelestialEvent(category = "all", fromDate = new Date()) {
             const nowTime = fromDate.getTime();
-            const futureEvents = CELESTIAL_EVENTS
-                .filter(ev => (category === "all" || ev.category === category) && ev.date.getTime() >= nowTime)
+            const pool = CELESTIAL_EVENTS.filter(ev => category === "all" || ev.category === category);
+            const activeOrUpcoming = pool
+                .filter(ev => getEventEndTime(ev) >= nowTime)
                 .sort((a, b) => a.date.getTime() - b.date.getTime());
-            return futureEvents.length > 0 ? futureEvents[0] : CELESTIAL_EVENTS[0];
+            if (activeOrUpcoming.length > 0) return activeOrUpcoming[0];
+            // Fall back to the most recent event in the SAME category (never another category)
+            const recentSameCat = pool.slice().sort((a, b) => b.date.getTime() - a.date.getTime());
+            return recentSameCat[0] || CELESTIAL_EVENTS[0];
         }
 
-        function getFilteredCelestialEvents(category = "all", fromDate = new Date()) {
+        function getFilteredCelestialEvents(category = "all", fromDate = new Date(), mode = "upcoming") {
             const nowTime = fromDate.getTime();
-            return CELESTIAL_EVENTS
-                .filter(ev => category === "all" || ev.category === category)
+            const pool = CELESTIAL_EVENTS.filter(ev => category === "all" || ev.category === category);
+            if (mode === "archive") {
+                return pool
+                    .filter(ev => getEventEndTime(ev) < nowTime)
+                    .sort((a, b) => b.date.getTime() - a.date.getTime());
+            }
+            return pool
+                .filter(ev => getEventEndTime(ev) >= nowTime)
                 .sort((a, b) => a.date.getTime() - b.date.getTime());
         }
 
@@ -5290,7 +5903,7 @@
             if (!event) return;
             const formatDate = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
             const nowStr = formatDate(new Date());
-            const dtStart = formatDate(event.date);
+            const dtStart = formatDate(event.startDate || event.date);
             const dtEnd = formatDate(event.endDate || new Date(event.date.getTime() + 3 * 3600000));
             const uid = `celestial-${event.id}@moonphases.pro`;
 
@@ -5305,8 +5918,8 @@
                 `DTSTAMP:${nowStr}`,
                 `DTSTART:${dtStart}`,
                 `DTEND:${dtEnd}`,
-                `SUMMARY:🌘 ${event.title}`,
-                `DESCRIPTION:${event.description}\\nVisibility: ${event.visibility || 'Global Night Sky'}`,
+                `SUMMARY:${event.title}`,
+                `DESCRIPTION:${event.description}\\nPeak UTC: ${event.date.toISOString().slice(0, 16).replace("T", " ")} UTC\\nVisibility: ${event.visibility || 'Global Night Sky'}`,
                 `LOCATION:${event.visibility || 'Global Night Sky'}`,
                 "STATUS:CONFIRMED",
                 "BEGIN:VALARM",
@@ -5316,7 +5929,7 @@
                 "END:VALARM",
                 "BEGIN:VALARM",
                 "ACTION:DISPLAY",
-                `DESCRIPTION:Reminder: ${event.title} starts in 1 hour!`,
+                `DESCRIPTION:Reminder: ${event.title} begins in 1 hour!`,
                 "TRIGGER:-PT1H",
                 "END:VALARM",
                 "END:VEVENT",
@@ -5341,310 +5954,537 @@
             if (typeof updateMoonInfo === 'function') {
                 updateMoonInfo(false, selectedDate);
             }
+            updateLiveCountdownTicker();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openNasaSvsModal(event) {
+        // Precision NASA GSFC SVG Ephemeris Diagram Builder (used in Optical Stage & SVS Modal)
+        function buildNasaStageDiagramSvg(ev, scopePrefix = "stage") {
+            const p = scopePrefix.replace(/[^a-zA-Z0-9_-]/g, "");
+            if (!ev) return "";
+
+            if (ev.category === "lunar-eclipse") {
+                const umag = typeof ev.umbralMag === "number" ? ev.umbralMag : 1.15;
+                // Scale: Earth umbra R=34, Moon r=12.5, Penumbra R=62
+                const rPen = 62;
+                const rUmb = 34;
+                const rMoon = 12.5;
+                // Greatest eclipse vertical offset from umbra center:
+                // umbralMag = (rUmb + rMoon - |y|) / (2 * rMoon)
+                const yOffsetRaw = (rUmb + rMoon) - (umag * 2 * rMoon);
+                const moonY = Math.max(-52, Math.min(52, 88 - yOffsetRaw));
+                const isTotal = ev.subtype === "total";
+                const isPen = ev.subtype === "penumbral";
+                const umbraFill = isTotal ? `url(#${p}-umbra-copper)` : "rgba(255,255,255,0.05)";
+                return `
+                <svg class="w-full h-full block" viewBox="0 0 176 176" fill="none" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="${p}-umbra-copper" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#7c2d12" stop-opacity="0.62"/>
+                            <stop offset="68%" stop-color="#451a14" stop-opacity="0.46"/>
+                            <stop offset="100%" stop-color="#180a08" stop-opacity="0.22"/>
+                        </radialGradient>
+                        <clipPath id="${p}-moon-clip">
+                            <circle cx="88" cy="${moonY.toFixed(1)}" r="${rMoon}"/>
+                        </clipPath>
+                        <radialGradient id="${p}-moon-shade" cx="38%" cy="32%" r="68%">
+                            <stop offset="0%" stop-color="${isTotal ? '#e7c2ad' : '#f4f4f5'}"/>
+                            <stop offset="60%" stop-color="${isTotal ? '#a85038' : '#a1a1aa'}"/>
+                            <stop offset="100%" stop-color="${isTotal ? '#3b150e' : '#3f3f46'}"/>
+                        </radialGradient>
+                    </defs>
+                    <line x1="16" y1="88" x2="160" y2="88" stroke="rgba(255,255,255,0.12)" stroke-width="0.75"/>
+                    <line x1="88" y1="18" x2="88" y2="158" stroke="rgba(255,255,255,0.12)" stroke-width="0.75"/>
+                    <circle cx="88" cy="88" r="${rPen}" stroke="rgba(255,255,255,0.30)" stroke-width="0.9" stroke-dasharray="3 3"/>
+                    <circle cx="88" cy="88" r="${rUmb}" fill="${umbraFill}" stroke="rgba(255,255,255,0.58)" stroke-width="1.1"/>
+                    <line x1="18" y1="${moonY.toFixed(1)}" x2="158" y2="${moonY.toFixed(1)}" stroke="rgba(255,255,255,0.36)" stroke-width="0.8" stroke-dasharray="2 3"/>
+                    <circle cx="88" cy="${moonY.toFixed(1)}" r="${rMoon}" fill="url(#${p}-moon-shade)" stroke="${isTotal ? 'rgba(248,113,113,0.45)' : 'rgba(245,245,247,0.72)'}" stroke-width="1"/>
+                    ${!isPen && !isTotal ? `<circle cx="88" cy="88" r="${rUmb}" fill="rgba(4,4,6,0.68)" clip-path="url(#${p}-moon-clip)"/>` : ''}
+                    <text x="88" y="21" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" letter-spacing="0.08em">PENUMBRA</text>
+                    <text x="88" y="135" text-anchor="middle" fill="#d4d4d8" font-size="7" font-family="ui-monospace, monospace" letter-spacing="0.06em">UMBRA</text>
+                    <circle cx="28" cy="${moonY.toFixed(1)}" r="1.5" fill="#a1a1aa"/>
+                    <circle cx="148" cy="${moonY.toFixed(1)}" r="1.5" fill="#a1a1aa"/>
+                </svg>`;
+            }
+
+            if (ev.category === "solar-eclipse") {
+                const isAnnular = ev.subtype === "annular";
+                const mag = typeof ev.solarMag === "number" ? ev.solarMag : (isAnnular ? 0.94 : 1.05);
+                const rSun = 36;
+                const rMoon = isAnnular ? Math.max(28, Math.min(34.5, rSun * mag)) : Math.min(40, Math.max(36.2, rSun * mag));
+                return `
+                <svg class="w-full h-full block" viewBox="0 0 176 176" fill="none" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="${p}-corona" cx="50%" cy="50%" r="50%">
+                            <stop offset="44%" stop-color="#f5f5f7" stop-opacity="${isAnnular ? '0.92' : '0.82'}"/>
+                            <stop offset="56%" stop-color="#d4d4d8" stop-opacity="${isAnnular ? '0.28' : '0.36'}"/>
+                            <stop offset="76%" stop-color="#a1a1aa" stop-opacity="0.10"/>
+                            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                        </radialGradient>
+                        <radialGradient id="${p}-annulus" cx="50%" cy="50%" r="50%">
+                            <stop offset="76%" stop-color="#fef3c7" stop-opacity="0.98"/>
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.7"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="88" cy="88" r="68" fill="url(#${p}-corona)"/>
+                    ${!isAnnular ? `
+                        <path d="M22 88 H46 M130 88 H154 M88 22 V46 M88 130 V154" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+                        <path d="M40 50 C60 66 116 66 136 50" stroke="rgba(245,245,247,0.22)" stroke-width="0.8" fill="none"/>
+                        <path d="M40 126 C60 110 116 110 136 126" stroke="rgba(245,245,247,0.22)" stroke-width="0.8" fill="none"/>
+                    ` : `
+                        <circle cx="88" cy="88" r="${rSun}" fill="url(#${p}-annulus)"/>
+                    `}
+                    <circle cx="88" cy="88" r="${rMoon.toFixed(1)}" fill="#040406" stroke="${isAnnular ? 'rgba(255,255,255,0.28)' : 'rgba(245,245,247,0.85)'}" stroke-width="${isAnnular ? '0.8' : '1.1'}"/>
+                    <circle cx="88" cy="88" r="56" stroke="rgba(255,255,255,0.14)" stroke-width="0.75" stroke-dasharray="2 4"/>
+                    <text x="88" y="24" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" letter-spacing="0.08em">${isAnnular ? 'ANTUMBRA RING' : 'SOLAR CORONA'}</text>
+                    <text x="23" y="85" text-anchor="middle" fill="#a1a1aa" font-size="6.5" font-family="ui-monospace, monospace">C1</text>
+                    <text x="153" y="85" text-anchor="middle" fill="#a1a1aa" font-size="6.5" font-family="ui-monospace, monospace">C4</text>
+                </svg>`;
+            }
+
+            if (ev.category === "supermoon") {
+                // Compare apogee (~405,500 km, angular dia 29.4') vs perigee distance
+                const rPerigee = 48;
+                const distRatio = (ev.distanceKm || 356740) / 405500;
+                const rApogee = rPerigee * distRatio;
+                const pct = typeof ev.sizeGainPct === "number" ? ev.sizeGainPct.toFixed(1) : "14.0";
+                return `
+                <svg class="w-full h-full block" viewBox="0 0 176 176" fill="none" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="${p}-sm-fallback" cx="42%" cy="38%" r="62%">
+                            <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.34"/>
+                            <stop offset="65%" stop-color="#71717a" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="#18181b" stop-opacity="0.1"/>
+                        </radialGradient>
+                    </defs>
+                    <line x1="16" y1="88" x2="160" y2="88" stroke="rgba(255,255,255,0.12)" stroke-width="0.75"/>
+                    <line x1="88" y1="16" x2="88" y2="160" stroke="rgba(255,255,255,0.12)" stroke-width="0.75"/>
+                    <circle cx="88" cy="88" r="${rPerigee}" fill="url(#${p}-sm-fallback)" stroke="rgba(245,245,247,0.75)" stroke-width="1"/>
+                    <circle cx="88" cy="88" r="${rApogee.toFixed(1)}" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" stroke-dasharray="3 3"/>
+                    <line x1="142" y1="${88 - rPerigee}" x2="142" y2="${88 + rPerigee}" stroke="rgba(255,255,255,0.35)" stroke-width="0.75"/>
+                    <line x1="138" y1="${88 - rPerigee}" x2="146" y2="${88 - rPerigee}" stroke="rgba(255,255,255,0.65)" stroke-width="0.8"/>
+                    <line x1="138" y1="${88 + rPerigee}" x2="146" y2="${88 + rPerigee}" stroke="rgba(255,255,255,0.65)" stroke-width="0.8"/>
+                    <text x="88" y="21" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" letter-spacing="0.08em">PERIGEE +${pct}%</text>
+                    <text x="88" y="148" text-anchor="middle" fill="#a1a1aa" font-size="6.8" font-family="ui-monospace, monospace" letter-spacing="0.06em">APOGEE REF</text>
+                </svg>`;
+            }
+
+            // Planetary Conjunction — telescope angular FOV reticle with 0.5° Moon scale benchmark
+            const sep = typeof ev.sepDeg === "number" ? ev.sepDeg : 0.65;
+            const maxFovDeg = Math.max(1.2, sep * 1.6);
+            const pxPerDeg = 52 / maxFovDeg;
+            const halfSepPx = Math.max(7, Math.min(44, (sep * pxPerDeg) / 2));
+            const moonRefR = Math.max(6, (0.5 * pxPerDeg) / 2);
+            const r05 = Math.min(58, Math.max(14, 0.5 * pxPerDeg));
+            const r10 = Math.min(64, Math.max(28, 1.0 * pxPerDeg));
+            const p1x = (88 - halfSepPx * 0.85).toFixed(1);
+            const p1y = (88 + halfSepPx * 0.45).toFixed(1);
+            const p2x = (88 + halfSepPx * 0.85).toFixed(1);
+            const p2y = (88 - halfSepPx * 0.45).toFixed(1);
+            return `
+            <svg class="w-full h-full block" viewBox="0 0 176 176" fill="none" aria-hidden="true">
+                <line x1="16" y1="88" x2="160" y2="88" stroke="rgba(255,255,255,0.10)" stroke-width="0.75"/>
+                <line x1="88" y1="16" x2="88" y2="160" stroke="rgba(255,255,255,0.10)" stroke-width="0.75"/>
+                <circle cx="88" cy="88" r="${r10.toFixed(1)}" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>
+                <circle cx="88" cy="88" r="${r05.toFixed(1)}" stroke="rgba(255,255,255,0.32)" stroke-width="0.8" stroke-dasharray="2.5 3"/>
+                <path d="M22 116 L154 60" stroke="rgba(255,255,255,0.14)" stroke-width="0.8" stroke-dasharray="2 3"/>
+                <!-- 0.5° Lunar apparent diameter benchmark -->
+                <circle cx="38" cy="40" r="${Math.min(13, moonRefR).toFixed(1)}" stroke="rgba(255,255,255,0.28)" stroke-width="0.75" stroke-dasharray="2 2"/>
+                <text x="38" y="${(40 + Math.min(13, moonRefR) + 9).toFixed(1)}" text-anchor="middle" fill="#a1a1aa" font-size="6.5" font-family="ui-monospace, monospace">0.5° Ø</text>
+                <!-- Angular separation vector -->
+                <line x1="${p1x}" y1="${p1y}" x2="${p2x}" y2="${p2y}" stroke="rgba(245,245,247,0.75)" stroke-width="0.9"/>
+                <circle cx="${p1x}" cy="${p1y}" r="5" fill="#f5f5f7"/>
+                <circle cx="${p1x}" cy="${p1y}" r="9" stroke="rgba(245,245,247,0.28)" stroke-width="0.8"/>
+                <circle cx="${p2x}" cy="${p2y}" r="3.4" fill="#d4d4d8"/>
+                <circle cx="${p2x}" cy="${p2y}" r="6.8" stroke="rgba(212,212,216,0.28)" stroke-width="0.8"/>
+                <text x="88" y="23" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" letter-spacing="0.08em">FOV ${maxFovDeg.toFixed(1)}°</text>
+            </svg>`;
+        }
+
+        // Official monochrome 1.5px-stroke astronomical symbols for hairline list rows
+        function getEventListIconSvg(ev) {
+            if (ev.category === "lunar-eclipse") {
+                if (ev.subtype === "total") {
+                    return `<svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" stroke-opacity="0.45"/>
+                        <circle cx="12" cy="12" r="4.5" fill="rgba(248,89,88,0.32)" stroke="rgba(248,89,88,0.9)"/>
+                    </svg>`;
+                }
+                return `<svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8"/>
+                    <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" fill-opacity="0.28" stroke="none"/>
+                </svg>`;
+            }
+            if (ev.category === "solar-eclipse") {
+                if (ev.subtype === "annular") {
+                    return `<svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.2" stroke-width="1.75"/>
+                        <circle cx="12" cy="12" r="5.6" fill="#09090b" stroke="currentColor" stroke-width="1.1"/>
+                    </svg>`;
+                }
+                return `<svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="12" cy="12" r="6" fill="#09090b" stroke="currentColor"/>
+                    <path d="M12 2.5V4.5M12 19.5V21.5M2.5 12H4.5M19.5 12H21.5M5.3 5.3L6.7 6.7M17.3 17.3L18.7 18.7M18.7 5.3L17.3 6.7M6.7 17.3L5.3 18.7" stroke-linecap="round" stroke-opacity="0.65"/>
+                </svg>`;
+            }
+            if (ev.category === "supermoon") {
+                return `<svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="2 2" stroke-opacity="0.55"/>
+                    <circle cx="12" cy="12" r="5.5" fill="currentColor" fill-opacity="0.88" stroke="none"/>
+                </svg>`;
+            }
+            // Astronomical Conjunction symbol (♂-style node pair on ecliptic)
+            return `<svg class="w-5 h-5 text-[#f5f5f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <line x1="4" y1="18" x2="20" y2="6" stroke-opacity="0.38" stroke-dasharray="2 2"/>
+                <circle cx="9" cy="14.5" r="2.7" fill="currentColor"/>
+                <circle cx="15.5" cy="9.5" r="2"/>
+            </svg>`;
+        }
+
+        function getPlateCaption(ev) {
+            if (ev.category === "lunar-eclipse") {
+                const magLabel = ev.subtype === "penumbral" ? `PEN ${ev.magnitude.replace(" Pen.", "")}` : `UMB ${ev.magnitude}`;
+                return `${magLabel} · SAROS ${ev.saros}`;
+            }
+            if (ev.category === "solar-eclipse") {
+                return `MAG ${ev.magnitude} · SAROS ${ev.saros}`;
+            }
+            if (ev.category === "supermoon") {
+                return `${ev.distanceKm ? ev.distanceKm.toLocaleString() : ''} KM`;
+            }
+            return `SEP ${typeof ev.sepDeg === "number" ? ev.sepDeg.toFixed(2) + "°" : ev.magnitude}`;
+        }
+
+        function getSvsBriefingContent(ev) {
+            if (ev.category === "lunar-eclipse") {
+                const stages = ev.subtype === "penumbral"
+                    ? [
+                        { code: "P1", label: "Pen. Start" },
+                        { code: "P2", label: "Ingress" },
+                        { code: "MAX", label: "Greatest" },
+                        { code: "P3", label: "Egress" },
+                        { code: "P4", label: "Pen. End" }
+                    ]
+                    : [
+                        { code: "P1", label: "Pen. Start" },
+                        { code: "U1", label: "Umbra Start" },
+                        { code: "MAX", label: "Greatest" },
+                        { code: "U4", label: "Umbra End" },
+                        { code: "P4", label: "Pen. End" }
+                    ];
+                return {
+                    stages,
+                    cta: "Simulate Eclipse on Moon",
+                    physicsTitle: ev.subtype === "total" ? "Rayleigh Scattering in Earth's Umbra" : "Earth Shadow Geometry",
+                    physicsBody: ev.subtype === "total"
+                        ? "During totality, direct sunlight is blocked by Earth. Light refracted through Earth's atmosphere undergoes Rayleigh scattering (<em>&sigma; &prop; &lambda;<sup>&minus;4</sup></em>), filtering short blue wavelengths and projecting warm copper-red light across the lunar surface."
+                        : "The Moon passes through Earth's outer penumbra and partial umbral cone, producing a curved geometric shadow edge matching Earth's spherical limb."
+                };
+            }
+            if (ev.category === "solar-eclipse") {
+                const isAnnular = ev.subtype === "annular";
+                return {
+                    stages: [
+                        { code: "C1", label: "First Contact" },
+                        { code: "C2", label: isAnnular ? "Ring Start" : "Totality" },
+                        { code: "MAX", label: "Greatest" },
+                        { code: "C3", label: isAnnular ? "Ring End" : "3rd Contact" },
+                        { code: "C4", label: "Last Contact" }
+                    ],
+                    cta: "Simulate Eclipse on Moon",
+                    physicsTitle: isAnnular ? "Antumbra & Annular Geometry" : "Lunar Occultation & Solar Corona",
+                    physicsBody: isAnnular
+                        ? "Because the Moon lies near apogee, its apparent angular diameter is slightly smaller than the Sun's. At greatest eclipse Earth intersects the lunar antumbra, revealing a symmetrical photospheric ring."
+                        : "At New Moon near an orbital node, the Moon's apparent diameter equals or exceeds the Sun's disk, briefly blocking the photosphere and exposing the faint solar corona."
+                };
+            }
+            if (ev.category === "supermoon") {
+                return {
+                    stages: [
+                        { code: "APO", label: "Ref. 405k km" },
+                        { code: "AVG", label: "Mean 384k" },
+                        { code: "PER", label: "Perigee" },
+                        { code: "FULL", label: "Syzygy Peak" },
+                        { code: "REC", label: "Receding" }
+                    ],
+                    cta: "Simulate Supermoon on Moon",
+                    physicsTitle: "Perigee-Syzygy Orbital Mechanics",
+                    physicsBody: "The Moon follows an elliptical orbit with eccentricity ~0.055. When Full Moon aligns closely with perigee, apparent lunar diameter grows up to ~14% and surface brightness increases roughly 30% relative to an apogee Full Moon."
+                };
+            }
+            return {
+                stages: [
+                    { code: "APR", label: "Approach" },
+                    { code: "FOV", label: "Binocular" },
+                    { code: "MIN", label: "Min. Sep." },
+                    { code: "REC", label: "Receding" },
+                    { code: "CLR", label: "Wide Field" }
+                ],
+                cta: "Simulate Date on Moon",
+                physicsTitle: "Ecliptic Line-of-Sight Alignment",
+                physicsBody: "A planetary conjunction occurs when two solar system bodies share nearly the same ecliptic longitude or right ascension from Earth's vantage point. Although physically hundreds of millions of kilometers apart, they appear tightly paired in the sky."
+            };
+        }
+
+        function closeNasaSvsModal() {
+            const modal = document.getElementById('nasa-svs-eclipse-modal');
+            if (!modal || !modal.classList.contains('visible')) return;
+            modal.classList.remove('visible');
+            document.body.style.overflow = '';
+            if (lastSvsModalTrigger && typeof lastSvsModalTrigger.focus === 'function') {
+                lastSvsModalTrigger.focus();
+            }
+        }
+
+        function openNasaSvsModal(event, triggerEl = null) {
             const modal = document.getElementById('nasa-svs-eclipse-modal');
             if (!modal) return;
-            const targetEv = event || activeFeaturedEvent || getNextCelestialEvent("lunar-eclipse");
-            
+            const targetEv = event || activeFeaturedEvent || getNextCelestialEvent("all");
+            if (!targetEv) return;
+
+            lastSvsModalTrigger = triggerEl || document.activeElement;
+            const content = getSvsBriefingContent(targetEv);
+
             const titleEl = document.getElementById('svs-modal-title');
             const subEl = document.getElementById('svs-modal-subtitle');
             const tagEl = document.getElementById('svs-modal-tag');
             const visEl = document.getElementById('svs-visibility-text');
+            const svgHost = document.getElementById('svs-modal-svg-host');
+            const gridEl = document.getElementById('svs-contact-grid');
+            const physTitleEl = document.getElementById('svs-physics-title');
+            const physBodyEl = document.getElementById('svs-physics-body');
+            const ctaLabelEl = document.getElementById('svs-time-travel-label');
 
             if (titleEl) titleEl.textContent = targetEv.title;
-            if (subEl) subEl.textContent = `${targetEv.date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} • Peak ${targetEv.date.toISOString().slice(11, 16)} UTC`;
+            if (subEl) subEl.textContent = `${targetEv.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} • ${targetEv.date.toISOString().slice(11, 16)} UTC Peak`;
             if (tagEl) tagEl.textContent = targetEv.badge;
-            if (visEl) visEl.textContent = targetEv.visibility || "Global Night Sky Visibility";
+            if (visEl) visEl.textContent = targetEv.visibility || "Global Night Sky";
+            if (svgHost) svgHost.innerHTML = buildNasaStageDiagramSvg(targetEv, "svs-modal");
+            if (gridEl) {
+                gridEl.innerHTML = content.stages.map(s =>
+                    `<div class="min-w-0">
+                        <span class="font-mono text-[11px] font-semibold text-[#f5f5f7] block">${escapeCelestialHtml(s.code)}</span>
+                        <span class="text-[10.5px] text-[#a1a1aa] block leading-tight mt-0.5">${escapeCelestialHtml(s.label)}</span>
+                    </div>`
+                ).join("");
+            }
+            if (physTitleEl) physTitleEl.textContent = content.physicsTitle;
+            if (physBodyEl) physBodyEl.innerHTML = content.physicsBody;
+            if (ctaLabelEl) ctaLabelEl.textContent = content.cta;
 
             const svsTravelBtn = document.getElementById('svs-time-travel-btn');
             if (svsTravelBtn) {
                 svsTravelBtn.onclick = () => {
-                    modal.classList.remove('visible');
-                    document.body.style.overflow = '';
+                    closeNasaSvsModal();
                     timeTravelToCelestialEvent(targetEv);
                 };
             }
 
             modal.classList.add('visible');
             document.body.style.overflow = 'hidden';
+
+            const closeBtn = document.getElementById('nasa-svs-modal-close');
+            if (closeBtn) closeBtn.focus();
         }
 
-        // Bespoke High-Craft Astronomical SVG Icon Generator
-        function getEventBespokeIconSvg(ev) {
-            const uid = ev.id.replace(/[^a-zA-Z0-9_-]/g, "");
-            if (ev.category === 'lunar-eclipse') {
-                if (ev.isTotality) {
-                    // Total Lunar Eclipse (Blood Moon)
-                    return `
-                    <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <radialGradient id="bloodAtmosphere-${uid}" cx="50%" cy="50%" r="50%">
-                          <stop offset="60%" stop-color="#DC2626" stop-opacity="0.35"/>
-                          <stop offset="95%" stop-color="#EF4444" stop-opacity="0.15"/>
-                          <stop offset="100%" stop-color="#991B1B" stop-opacity="0"/>
-                        </radialGradient>
-                        <radialGradient id="bloodMoonDisk-${uid}" cx="38%" cy="32%" r="62%">
-                          <stop offset="0%" stop-color="#FCA5A5"/>
-                          <stop offset="45%" stop-color="#DC2626"/>
-                          <stop offset="85%" stop-color="#991B1B"/>
-                          <stop offset="100%" stop-color="#450A0A"/>
-                        </radialGradient>
-                        <linearGradient id="umbraGradient-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stop-color="#000000" stop-opacity="0.15"/>
-                          <stop offset="65%" stop-color="#180404" stop-opacity="0.65"/>
-                          <stop offset="100%" stop-color="#0A0202" stop-opacity="0.9"/>
-                        </linearGradient>
-                      </defs>
-                      <circle cx="16" cy="16" r="15" fill="url(#bloodAtmosphere-${uid})"/>
-                      <circle cx="16" cy="16" r="10.5" fill="url(#bloodMoonDisk-${uid})"/>
-                      <circle cx="13" cy="13" r="1.6" fill="#7F1D1D" opacity="0.45"/>
-                      <circle cx="18.5" cy="17.5" r="2.2" fill="#7F1D1D" opacity="0.4"/>
-                      <circle cx="14" cy="19.5" r="1.2" fill="#7F1D1D" opacity="0.35"/>
-                      <path d="M7.5 10.5C9 13.5 13 16 18.5 15C22 14.4 24.5 12 26.2 14C26.4 14.6 26.5 15.3 26.5 16C26.5 21.799 21.799 26.5 16 26.5C10.201 26.5 5.5 21.799 5.5 16C5.5 14 6.2 12.1 7.5 10.5Z" fill="url(#umbraGradient-${uid})"/>
-                      <circle cx="16" cy="16" r="10.5" stroke="#FCA5A5" stroke-opacity="0.4" stroke-width="0.75" fill="none"/>
-                    </svg>`;
+        function updateStageVisual(ev) {
+            if (!ev) return;
+            const photoEl = document.getElementById('nasa-stage-moon-photo');
+            const svgHost = document.getElementById('nasa-stage-svg-host');
+            const captionEl = document.getElementById('nasa-stage-plate-caption');
+
+            if (svgHost && lastStageEventId !== ev.id) {
+                svgHost.innerHTML = buildNasaStageDiagramSvg(ev, "stage");
+                lastStageEventId = ev.id;
+            }
+            if (captionEl) {
+                captionEl.textContent = getPlateCaption(ev);
+            }
+            if (photoEl) {
+                if (ev.category === "supermoon") {
+                    if (!photoEl.getAttribute('src')) {
+                        photoEl.src = NASA_SVS_FULL_MOON_URL;
+                        photoEl.onerror = () => photoEl.classList.add('hidden');
+                    }
+                    photoEl.classList.remove('hidden');
+                    photoEl.style.width = "54%";
+                    photoEl.style.height = "54%";
+                    photoEl.style.top = "50%";
+                    photoEl.style.opacity = "0.94";
+                    photoEl.style.filter = "contrast(1.06) brightness(1.02)";
                 } else {
-                    // Partial / Penumbral Lunar Eclipse
-                    return `
-                    <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <radialGradient id="partialMoon-${uid}" cx="35%" cy="30%" r="65%">
-                          <stop offset="0%" stop-color="#F8FAFC"/>
-                          <stop offset="60%" stop-color="#CBD5E1"/>
-                          <stop offset="100%" stop-color="#64748B"/>
-                        </radialGradient>
-                        <linearGradient id="penumbraShadow-${uid}" x1="20%" y1="0%" x2="90%" y2="100%">
-                          <stop offset="0%" stop-color="#020617" stop-opacity="0.95"/>
-                          <stop offset="70%" stop-color="#0F172A" stop-opacity="0.8"/>
-                          <stop offset="100%" stop-color="#1E293B" stop-opacity="0.4"/>
-                        </linearGradient>
-                      </defs>
-                      <circle cx="16" cy="16" r="10.5" fill="url(#partialMoon-${uid})"/>
-                      <circle cx="12" cy="14" r="2" fill="#475569" opacity="0.35"/>
-                      <circle cx="17.5" cy="11.5" r="1.8" fill="#475569" opacity="0.3"/>
-                      <path d="M16 5.5C18.5 8 19.5 12 18 16.5C16.8 20 13.5 24 9.5 25.2C11.4 26 13.6 26.5 16 26.5C21.799 26.5 26.5 21.799 26.5 16C26.5 10.201 21.799 5.5 16 5.5Z" fill="url(#penumbraShadow-${uid})"/>
-                      <circle cx="16" cy="16" r="10.5" stroke="#94A3B8" stroke-opacity="0.3" stroke-width="0.75" fill="none"/>
-                    </svg>`;
+                    photoEl.classList.add('hidden');
                 }
-            } else if (ev.category === 'solar-eclipse') {
-                // Total / Annular Solar Eclipse (Corona + Diamond Flare)
-                return `
-                <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <radialGradient id="solarCorona-${uid}" cx="50%" cy="50%" r="50%">
-                      <stop offset="45%" stop-color="#FEF08A" stop-opacity="0.95"/>
-                      <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.55"/>
-                      <stop offset="90%" stop-color="#D97706" stop-opacity="0.15"/>
-                      <stop offset="100%" stop-color="#B45309" stop-opacity="0"/>
-                    </radialGradient>
-                    <radialGradient id="flareCore-${uid}" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#FFFFFF"/>
-                      <stop offset="40%" stop-color="#FEF08A"/>
-                      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-                    </radialGradient>
-                  </defs>
-                  <circle cx="16" cy="16" r="14.5" fill="url(#solarCorona-${uid})"/>
-                  <path d="M16 1.5V5M16 27V30.5M1.5 16H5M27 16H30.5M5.7 5.7L8.2 8.2M23.8 23.8L26.3 26.3M26.3 5.7L23.8 8.2M5.7 26.3L8.2 23.8" stroke="#FDE047" stroke-width="0.8" stroke-linecap="round" opacity="0.65"/>
-                  <circle cx="16" cy="16" r="10" fill="#090A0F"/>
-                  <circle cx="16" cy="16" r="10" stroke="#F59E0B" stroke-width="0.8" stroke-opacity="0.8"/>
-                  <circle cx="23" cy="9" r="4" fill="url(#flareCore-${uid})"/>
-                  <path d="M23 4.5L23.6 8.4L27.5 9L23.6 9.6L23 13.5L22.4 9.6L18.5 9L22.4 8.4L23 4.5Z" fill="#FFFFFF"/>
-                </svg>`;
-            } else if (ev.category === 'supermoon') {
-                // Perigee Supermoon
-                return `
-                <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <radialGradient id="superMoonGlow-${uid}" cx="50%" cy="50%" r="50%">
-                      <stop offset="40%" stop-color="#60A5FA" stop-opacity="0.4"/>
-                      <stop offset="75%" stop-color="#3B82F6" stop-opacity="0.15"/>
-                      <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0"/>
-                    </radialGradient>
-                    <radialGradient id="superMoonSurface-${uid}" cx="35%" cy="30%" r="70%">
-                      <stop offset="0%" stop-color="#FFFFFF"/>
-                      <stop offset="40%" stop-color="#E2E8F0"/>
-                      <stop offset="85%" stop-color="#94A3B8"/>
-                      <stop offset="100%" stop-color="#64748B"/>
-                    </radialGradient>
-                  </defs>
-                  <circle cx="16" cy="16" r="15" fill="url(#superMoonGlow-${uid})"/>
-                  <circle cx="16" cy="16" r="14" stroke="#60A5FA" stroke-width="0.75" stroke-dasharray="2 3" opacity="0.5"/>
-                  <circle cx="16" cy="16" r="12" stroke="#93C5FD" stroke-width="0.75" opacity="0.6"/>
-                  <circle cx="16" cy="16" r="8.5" fill="url(#superMoonSurface-${uid})"/>
-                  <circle cx="14" cy="14" r="1.6" fill="#64748B" opacity="0.3"/>
-                  <circle cx="18" cy="17" r="2" fill="#64748B" opacity="0.25"/>
-                  <circle cx="16" cy="16" r="8.5" stroke="#BFDBFE" stroke-width="0.8" stroke-opacity="0.8"/>
-                </svg>`;
-            } else {
-                // Planetary Conjunction
-                return `
-                <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <radialGradient id="majorPlanet-${uid}" cx="35%" cy="30%" r="65%">
-                      <stop offset="0%" stop-color="#FDE68A"/>
-                      <stop offset="60%" stop-color="#F59E0B"/>
-                      <stop offset="100%" stop-color="#B45309"/>
-                    </radialGradient>
-                    <radialGradient id="minorPlanet-${uid}" cx="35%" cy="30%" r="65%">
-                      <stop offset="0%" stop-color="#A7F3D0"/>
-                      <stop offset="60%" stop-color="#10B981"/>
-                      <stop offset="100%" stop-color="#047857"/>
-                    </radialGradient>
-                    <linearGradient id="alignmentRay-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.8"/>
-                      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.9"/>
-                      <stop offset="100%" stop-color="#10B981" stop-opacity="0.8"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M4 24C10 14 20 8 28 6" stroke="#475569" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.5"/>
-                  <line x1="11" y1="19" x2="21" y2="11" stroke="url(#alignmentRay-${uid})" stroke-width="1.2" stroke-linecap="round"/>
-                  <circle cx="11" cy="19" r="5.5" fill="url(#majorPlanet-${uid})"/>
-                  <circle cx="11" cy="19" r="5.5" stroke="#FDE68A" stroke-width="0.6" stroke-opacity="0.7"/>
-                  <circle cx="21" cy="11" r="3.8" fill="url(#minorPlanet-${uid})"/>
-                  <circle cx="21" cy="11" r="3.8" stroke="#A7F3D0" stroke-width="0.6" stroke-opacity="0.7"/>
-                  <circle cx="11" cy="19" r="1.2" fill="#FFFFFF"/>
-                  <circle cx="21" cy="11" r="0.9" fill="#FFFFFF"/>
-                </svg>`;
             }
         }
 
         function renderCelestialEventsList() {
             const listEl = document.getElementById('celestial-events-list');
+            const footerEl = document.getElementById('celestial-events-footer');
+            const expandBtn = document.getElementById('celestial-events-expand-btn');
+            const archiveToggle = document.getElementById('celestial-archive-toggle');
             if (!listEl) return;
+
             const now = new Date();
-            const events = getFilteredCelestialEvents(activeEventCategory, now);
+            const nowTime = now.getTime();
+            const mode = showArchiveEvents ? "archive" : "upcoming";
+            const allMatching = getFilteredCelestialEvents(activeEventCategory, now, mode);
+            const archiveCount = getFilteredCelestialEvents(activeEventCategory, now, "archive").length;
+
+            if (archiveToggle) {
+                archiveToggle.setAttribute('aria-pressed', String(showArchiveEvents));
+                archiveToggle.textContent = showArchiveEvents ? `Upcoming` : `Archive (${archiveCount})`;
+            }
 
             listEl.innerHTML = '';
-            if (events.length === 0) {
-                listEl.innerHTML = '<div class="text-center py-6 text-xs text-gray-500 font-medium">No upcoming celestial events in this category.</div>';
+
+            if (allMatching.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'py-8 text-center text-xs text-[#a1a1aa]';
+                empty.textContent = showArchiveEvents
+                    ? 'No archived events in this category yet.'
+                    : 'No upcoming events scheduled in this category.';
+                listEl.appendChild(empty);
+                if (footerEl) footerEl.classList.add('hidden');
                 return;
             }
 
-            // Create VisionOS Celestial Timeline Stream Wrapper
-            const streamWrapper = document.createElement('div');
-            streamWrapper.className = 'celestial-stream-wrapper flex flex-col gap-2.5 sm:gap-3 py-1';
+            const visibleEvents = showAllCategoryRows
+                ? allMatching
+                : allMatching.slice(0, CELESTIAL_DEFAULT_VISIBLE_ROWS);
 
-            // Glowing vertical timeline spine
-            const spine = document.createElement('div');
-            spine.className = 'celestial-stream-spine';
-            streamWrapper.appendChild(spine);
+            const activeId = activeFeaturedEvent ? activeFeaturedEvent.id : null;
 
-            events.forEach(ev => {
-                const diffDays = Math.round((ev.date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-                const relativeText = diffDays > 0 ? `in ${diffDays} days` : (diffDays === 0 ? 'Today' : `${Math.abs(diffDays)}d ago`);
-                const relativeClass = diffDays <= 7 && diffDays >= 0 ? 'text-emerald-300 font-semibold' : 'text-cyan-300 font-medium';
-
-                // Node anchor color based on event category
-                let nodeBorderColor = '#ef4444';
-                let iconBgClass = 'bg-red-500/10 border-red-500/25';
-                if (ev.category === 'supermoon') {
-                    nodeBorderColor = '#3b82f6';
-                    iconBgClass = 'bg-blue-500/10 border-blue-400/25';
-                } else if (ev.category === 'solar-eclipse') {
-                    nodeBorderColor = '#f59e0b';
-                    iconBgClass = 'bg-amber-500/10 border-amber-400/25';
-                } else if (ev.category === 'conjunction') {
-                    nodeBorderColor = '#10b981';
-                    iconBgClass = 'bg-emerald-500/10 border-emerald-400/25';
+            visibleEvents.forEach(ev => {
+                const liveNow = isEventInProgress(ev, nowTime);
+                const rawDiffMs = ev.date.getTime() - nowTime;
+                const diffDaysFloor = Math.floor(Math.abs(rawDiffMs) / 86400000);
+                let relativeLabel = "";
+                if (liveNow) relativeLabel = "NOW";
+                else if (rawDiffMs > 0) {
+                    relativeLabel = diffDaysFloor === 0 ? `<24h` : `in ${diffDaysFloor}d`;
+                } else {
+                    relativeLabel = diffDaysFloor === 0 ? `today` : `${diffDaysFloor}d ago`;
                 }
 
-                const streamNode = document.createElement('div');
-                streamNode.className = 'relative group';
+                const isSelected = ev.id === activeId;
+                const dateFormatted = ev.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
-                streamNode.innerHTML = `
-                    <!-- Orbital Node Disc Anchor -->
-                    <div class="stream-node-anchor" style="border-color: ${nodeBorderColor}; box-shadow: 0 0 8px ${nodeBorderColor};"></div>
+                const row = document.createElement('div');
+                row.className = 'celestial-event-row';
+                row.setAttribute('data-selected', String(isSelected));
+                row.setAttribute('data-event-id', ev.id);
 
-                    <!-- VisionOS Translucent Glass Panel (Mobile Adaptive) -->
-                    <div class="stream-glass-panel p-2.5 min-[375px]:p-3 sm:p-3.5 flex flex-col gap-2">
-                        
-                        <!-- Top Header Row: Bespoke SVG + Title + Actions -->
-                        <div class="flex items-center justify-between gap-2">
-                            
-                            <div class="flex items-center gap-2.5 min-[375px]:gap-3 min-w-0 flex-1">
-                                <!-- High-Craft SVG Icon Container -->
-                                <div class="w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 rounded-xl min-[375px]:rounded-2xl flex items-center justify-center flex-shrink-0 relative shadow-inner border ${iconBgClass} group-hover:scale-105 transition-transform duration-300">
-                                    ${getEventBespokeIconSvg(ev)}
-                                </div>
-
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <h4 class="text-xs min-[375px]:text-sm font-semibold text-white tracking-tight group-hover:text-blue-200 transition-colors truncate">
-                                            ${ev.title}
-                                        </h4>
-                                        <span class="text-[10px] font-semibold tracking-wider uppercase shrink-0 hidden min-[380px]:inline" style="color: ${nodeBorderColor};">
-                                            ${ev.type}
-                                        </span>
-                                    </div>
-                                    <div class="text-[10px] min-[375px]:text-[11px] text-gray-400 mt-0.5 flex items-center gap-1.5 truncate">
-                                        <span>${ev.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                                        <span class="text-gray-600">•</span>
-                                        <span class="${relativeClass}">${relativeText}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- VisionOS Tactile Micro-Action Buttons -->
-                            <div class="flex items-center gap-1 min-[375px]:gap-1.5 flex-shrink-0">
-                                <button type="button" class="btn-travel-item flex items-center justify-center gap-1 px-2 min-[375px]:px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-blue-600/30 hover:border-blue-400/40 text-blue-300 hover:text-white border border-white/10 active:scale-95 transition-all text-xs font-semibold shadow-sm min-h-[34px]" title="Time travel to this event">
-                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/>
-                                        <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
-                                    </svg>
-                                    <span class="hidden min-[375px]:inline">Travel</span>
-                                </button>
-                                <button type="button" class="btn-ics-item p-1.5 min-[375px]:p-2 rounded-xl bg-white/[0.06] hover:bg-amber-500/25 hover:border-amber-400/40 text-amber-300 hover:text-amber-200 border border-white/10 active:scale-95 transition-all shadow-sm flex items-center justify-center min-w-[34px] min-h-[34px]" title="Export to Calendar (.ICS)">
-                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v4M10 16h4"/>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Bottom Astrometric Metrics Telemetry (Tabular format matching top cards) -->
-                        <div class="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[10px] min-[375px]:text-[11px] text-gray-400 font-mono">
-                            <div class="flex items-center gap-1.5 sm:gap-2 truncate">
-                                <span>Mag: <strong class="text-white">${ev.magnitude}</strong></span>
-                                <span class="text-gray-600">•</span>
-                                <span class="text-gray-300">${ev.saros}</span>
-                                <span class="text-gray-600">•</span>
-                                <span class="text-cyan-300 font-medium">${ev.duration}</span>
-                            </div>
-                            <div class="flex items-center gap-1 text-gray-400 ml-auto truncate max-w-[110px] min-[375px]:max-w-[150px] sm:max-w-[200px]" title="${ev.visibility}">
-                                <svg class="w-3 h-3 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                                <span class="truncate font-sans">${ev.visibility}</span>
-                            </div>
-                        </div>
-
-                    </div>
+                row.innerHTML = `
+                    <button type="button" class="celestial-row-select" aria-pressed="${isSelected}" aria-label="Preview ${escapeCelestialHtml(ev.title)}, ${escapeCelestialHtml(dateFormatted)}">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.04] border border-white/[0.09] flex items-center justify-center shrink-0">
+                            ${getEventListIconSvg(ev)}
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex items-start justify-between gap-2">
+                                <span class="text-[13px] sm:text-sm font-medium text-[#f5f5f7] leading-snug">${escapeCelestialHtml(ev.title)}</span>
+                                <span class="font-mono text-[11px] tabular-nums shrink-0 pt-0.5 ${liveNow ? 'text-[#F85958] font-semibold' : 'text-[#a1a1aa]'}">${escapeCelestialHtml(relativeLabel)}</span>
+                            </span>
+                            <span class="block text-xs text-[#a1a1aa] mt-0.5 leading-snug">
+                                <span class="font-mono whitespace-nowrap">${escapeCelestialHtml(dateFormatted)}</span><span class="celestial-desktop-inline opacity-50 mx-1.5">&bull;</span><span class="block sm:inline text-[#a1a1aa]">${escapeCelestialHtml(ev.summaryMeta)}</span>
+                            </span>
+                        </span>
+                    </button>
+                    <button type="button" class="celestial-row-ics" title="Export ${escapeCelestialHtml(ev.title)} to calendar (.ics)" aria-label="Export ${escapeCelestialHtml(ev.title)} to calendar">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+                        </svg>
+                    </button>
                 `;
 
-                streamNode.querySelector('.btn-travel-item').onclick = () => timeTravelToCelestialEvent(ev);
-                streamNode.querySelector('.btn-ics-item').onclick = () => downloadEventICS(ev);
-                streamWrapper.appendChild(streamNode);
+                row.querySelector('.celestial-row-select').addEventListener('click', () => {
+                    const liveNext = getNextCelestialEvent(activeEventCategory, new Date());
+                    inspectedEventId = (ev.id === liveNext.id && !showArchiveEvents) ? null : ev.id;
+                    activeFeaturedEvent = ev;
+                    updateLiveCountdownTicker();
+                    renderCelestialEventsList();
+                });
+
+                row.querySelector('.celestial-row-ics').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    downloadEventICS(ev);
+                });
+
+                listEl.appendChild(row);
             });
 
-            listEl.appendChild(streamWrapper);
+            if (footerEl && expandBtn) {
+                if (allMatching.length > CELESTIAL_DEFAULT_VISIBLE_ROWS) {
+                    footerEl.classList.remove('hidden');
+                    expandBtn.textContent = showAllCategoryRows
+                        ? 'Show fewer'
+                        : `Show all ${allMatching.length} ${showArchiveEvents ? 'archived' : 'upcoming'} events`;
+                } else {
+                    footerEl.classList.add('hidden');
+                }
+            }
         }
 
         function updateLiveCountdownTicker() {
             const now = new Date();
-            if (!activeFeaturedEvent || activeFeaturedEvent.date.getTime() <= now.getTime()) {
-                activeFeaturedEvent = getNextCelestialEvent(activeEventCategory, now);
+            const nowTime = now.getTime();
+
+            if (inspectedEventId) {
+                const match = CELESTIAL_EVENTS.find(e => e.id === inspectedEventId);
+                activeFeaturedEvent = match || getNextCelestialEvent(activeEventCategory, now);
+                if (!match) inspectedEventId = null;
+            } else {
+                const liveCandidate = getNextCelestialEvent(activeEventCategory, now);
+                if (!activeFeaturedEvent || activeFeaturedEvent.id !== liveCandidate.id) {
+                    activeFeaturedEvent = liveCandidate;
+                }
             }
 
             if (!activeFeaturedEvent) return;
 
-            // Update Featured Card elements
+            const liveBtn = document.getElementById('celestial-live-btn');
+            const isTimeTraveling = (typeof selectedDate !== 'undefined' && selectedDate !== null);
+            const isLiveSynced = (inspectedEventId === null && !showArchiveEvents && !isTimeTraveling);
+            if (liveBtn) {
+                liveBtn.setAttribute('data-live-synced', String(isLiveSynced));
+                liveBtn.setAttribute('aria-pressed', String(isLiveSynced));
+                liveBtn.setAttribute(
+                    'aria-label',
+                    isLiveSynced
+                        ? 'Live real-time ephemeris telemetry — synced to now'
+                        : 'Return to live real-time ephemeris telemetry'
+                );
+                liveBtn.title = isLiveSynced
+                    ? 'Synced to live real-time telemetry'
+                    : 'Click to return to live real-time telemetry';
+            }
+
+            const modeChip = document.getElementById('featured-event-mode-chip');
+            if (modeChip) {
+                const inProgress = isEventInProgress(activeFeaturedEvent, nowTime);
+                if (inProgress) {
+                    modeChip.textContent = "IN PROGRESS";
+                    modeChip.classList.remove('hidden');
+                } else if (inspectedEventId !== null) {
+                    modeChip.textContent = getEventEndTime(activeFeaturedEvent) < nowTime ? "ARCHIVE" : "PREVIEW";
+                    modeChip.classList.remove('hidden');
+                } else {
+                    modeChip.classList.add('hidden');
+                }
+            }
+
+            updateStageVisual(activeFeaturedEvent);
+
             const badgeEl = document.getElementById('featured-event-badge');
-            const dotEl = document.getElementById('featured-event-dot');
             const titleEl = document.getElementById('featured-event-title');
             const dateStrEl = document.getElementById('featured-event-date-str');
-            const glowEl = document.getElementById('showcase-ambient-glow');
+
+            if (badgeEl) badgeEl.textContent = activeFeaturedEvent.badge;
+            if (titleEl) titleEl.textContent = activeFeaturedEvent.title;
+            if (dateStrEl) {
+                dateStrEl.textContent = `${activeFeaturedEvent.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} • ${activeFeaturedEvent.date.toISOString().slice(11, 16)} UTC Peak`;
+            }
 
             const s1Lbl = document.getElementById('hero-stat-1-lbl');
             const s1Val = document.getElementById('hero-stat-1-val');
@@ -5655,36 +6495,26 @@
             const s4Lbl = document.getElementById('hero-stat-4-lbl');
             const s4Val = document.getElementById('hero-stat-4-val');
 
-            if (badgeEl) badgeEl.textContent = activeFeaturedEvent.badge;
-
             if (activeFeaturedEvent.category === 'lunar-eclipse') {
-                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_#ef4444]';
-                if (s1Lbl) s1Lbl.textContent = 'MAGNITUDE';
+                if (s1Lbl) s1Lbl.textContent = activeFeaturedEvent.subtype === 'penumbral' ? 'PEN. MAG' : 'UMBRAL MAG';
                 if (s2Lbl) s2Lbl.textContent = 'SAROS';
                 if (s3Lbl) s3Lbl.textContent = 'DURATION';
                 if (s4Lbl) s4Lbl.textContent = 'VISIBILITY';
-                if (glowEl) glowEl.className = 'absolute -top-12 -right-12 w-44 h-44 rounded-full bg-red-600/20 blur-3xl pointer-events-none transition-all duration-700';
             } else if (activeFeaturedEvent.category === 'supermoon') {
-                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_8px_#3b82f6]';
-                if (s1Lbl) s1Lbl.textContent = 'SIZE INCREASE';
-                if (s2Lbl) s2Lbl.textContent = 'PERIGEE';
+                if (s1Lbl) s1Lbl.textContent = 'VS APOGEE';
+                if (s2Lbl) s2Lbl.textContent = 'DISTANCE';
                 if (s3Lbl) s3Lbl.textContent = 'PHASE';
                 if (s4Lbl) s4Lbl.textContent = 'VISIBILITY';
-                if (glowEl) glowEl.className = 'absolute -top-12 -right-12 w-44 h-44 rounded-full bg-blue-600/20 blur-3xl pointer-events-none transition-all duration-700';
             } else if (activeFeaturedEvent.category === 'solar-eclipse') {
-                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]';
                 if (s1Lbl) s1Lbl.textContent = 'MAGNITUDE';
                 if (s2Lbl) s2Lbl.textContent = 'SAROS';
-                if (s3Lbl) s3Lbl.textContent = 'DURATION';
+                if (s3Lbl) s3Lbl.textContent = 'CENTRAL';
                 if (s4Lbl) s4Lbl.textContent = 'PATH';
-                if (glowEl) glowEl.className = 'absolute -top-12 -right-12 w-44 h-44 rounded-full bg-amber-600/20 blur-3xl pointer-events-none transition-all duration-700';
             } else {
-                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]';
                 if (s1Lbl) s1Lbl.textContent = 'SEPARATION';
-                if (s2Lbl) s2Lbl.textContent = 'TIMING';
-                if (s3Lbl) s3Lbl.textContent = 'SKY';
+                if (s2Lbl) s2Lbl.textContent = 'SKY';
+                if (s3Lbl) s3Lbl.textContent = 'WINDOW';
                 if (s4Lbl) s4Lbl.textContent = 'HORIZON';
-                if (glowEl) glowEl.className = 'absolute -top-12 -right-12 w-44 h-44 rounded-full bg-emerald-600/20 blur-3xl pointer-events-none transition-all duration-700';
             }
 
             if (s1Val) s1Val.textContent = activeFeaturedEvent.magnitude;
@@ -5695,42 +6525,60 @@
                 s4Val.title = activeFeaturedEvent.visibility;
             }
 
-            if (titleEl) {
-                titleEl.textContent = activeFeaturedEvent.title;
-            }
-            if (dateStrEl) {
-                dateStrEl.textContent = `${activeFeaturedEvent.date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} • Peak ${activeFeaturedEvent.date.toISOString().slice(11, 16)} UTC`;
+            // Mission Clock: T-MINUS (upcoming), IN PROGRESS • ENDS IN, or T-PLUS (elapsed)
+            const clockLabelEl = document.getElementById('mission-clock-label');
+            const clockRegionEl = document.getElementById('mission-clock-region');
+            const evStart = getEventStartTime(activeFeaturedEvent);
+            const evEnd = getEventEndTime(activeFeaturedEvent);
+            const evPeak = activeFeaturedEvent.date.getTime();
+            let clockText = "T-MINUS";
+            let diffMs = 0;
+
+            if (nowTime >= evStart && nowTime <= evEnd) {
+                clockText = "ENDS IN";
+                diffMs = evEnd - nowTime;
+            } else if (nowTime < evPeak) {
+                clockText = "T-MINUS";
+                diffMs = evPeak - nowTime;
+            } else {
+                clockText = "T-PLUS";
+                diffMs = nowTime - evPeak;
             }
 
-            // Calculate precise remaining time
-            const diff = Math.max(0, activeFeaturedEvent.date.getTime() - now.getTime());
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+            const days = Math.floor(diffMs / 86400000);
+            const hours = Math.floor((diffMs % 86400000) / 3600000);
+            const mins = Math.floor((diffMs % 3600000) / 60000);
+            const secs = Math.floor((diffMs % 60000) / 1000);
+
+            if (clockLabelEl) clockLabelEl.textContent = clockText;
+            if (clockRegionEl) {
+                clockRegionEl.setAttribute(
+                    'aria-label',
+                    `${clockText} ${days} days, ${hours} hours, ${mins} minutes`
+                );
+            }
 
             const dEl = document.getElementById('cnt-days');
             const hEl = document.getElementById('cnt-hours');
             const mEl = document.getElementById('cnt-mins');
             const sEl = document.getElementById('cnt-secs');
-
-            if (dEl) dEl.textContent = days;
+            if (dEl) dEl.textContent = String(days);
             if (hEl) hEl.textContent = String(hours).padStart(2, '0');
             if (mEl) mEl.textContent = String(mins).padStart(2, '0');
             if (sEl) sEl.textContent = String(secs).padStart(2, '0');
 
-            // Sync dynamic banner in Notification Modal
+            // Sync dynamic banner in Notification Modal (external contract)
             const notifBanner = document.getElementById('notification-eclipse-countdown-banner');
             const notifTitle = document.getElementById('notif-eclipse-banner-title');
             const notifDate = document.getElementById('notif-eclipse-banner-date');
-            if (notifBanner && notificationSettingsForm && notificationSettingsForm.eclipse) {
+            if (notifBanner && typeof notificationSettingsForm !== 'undefined' && notificationSettingsForm && notificationSettingsForm.eclipse) {
                 if (notificationSettingsForm.eclipse.checked) {
                     notifBanner.classList.remove('hidden');
                     notifBanner.classList.add('flex');
                     const nextEclipse = getNextCelestialEvent("lunar-eclipse", now);
-                    const eDiff = Math.max(0, nextEclipse.date.getTime() - now.getTime());
-                    const eDays = Math.floor(eDiff / (1000 * 60 * 60 * 24));
-                    const eHours = Math.floor((eDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const eDiff = Math.max(0, nextEclipse.date.getTime() - nowTime);
+                    const eDays = Math.floor(eDiff / 86400000);
+                    const eHours = Math.floor((eDiff % 86400000) / 3600000);
                     if (notifTitle) notifTitle.textContent = `${nextEclipse.title} in ${eDays}d ${eHours}h`;
                     if (notifDate) notifDate.textContent = `${nextEclipse.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} • Peak ${nextEclipse.date.toISOString().slice(11, 16)} UTC`;
                 } else {
@@ -5742,13 +6590,31 @@
 
         function initCelestialEventsEngine() {
             activeFeaturedEvent = getNextCelestialEvent("all");
-            renderCelestialEventsList();
             updateLiveCountdownTicker();
+            renderCelestialEventsList();
 
             if (countdownTickerInterval) clearInterval(countdownTickerInterval);
             countdownTickerInterval = setInterval(updateLiveCountdownTicker, 1000);
 
-            // Hook Hero card buttons
+            // Signature LIVE button: return stage & main app to real-time NOW
+            const liveBtn = document.getElementById('celestial-live-btn');
+            if (liveBtn) {
+                liveBtn.addEventListener('click', () => {
+                    inspectedEventId = null;
+                    showArchiveEvents = false;
+                    showAllCategoryRows = false;
+                    activeFeaturedEvent = getNextCelestialEvent(activeEventCategory, new Date());
+                    if (typeof selectedDate !== 'undefined' && selectedDate !== null) {
+                        if (typeof setDatePickerToToday === 'function') setDatePickerToToday();
+                        selectedDate = null;
+                        if (typeof updateMoonInfo === 'function') updateMoonInfo(false, null);
+                    }
+                    updateLiveCountdownTicker();
+                    renderCelestialEventsList();
+                });
+            }
+
+            // Hero stage action buttons
             const heroTravelBtn = document.getElementById('hero-time-travel-btn');
             if (heroTravelBtn) {
                 heroTravelBtn.onclick = () => timeTravelToCelestialEvent(activeFeaturedEvent);
@@ -5758,27 +6624,42 @@
                 heroIcsBtn.onclick = () => downloadEventICS(activeFeaturedEvent);
             }
 
-            // Hook NASA SVS Modal trigger
+            // NASA SVS Technical Briefing modal + accessible focus & Escape handling
             const nasaSvsBtn = document.getElementById('nasa-svs-preview-btn');
             if (nasaSvsBtn) {
-                nasaSvsBtn.onclick = () => openNasaSvsModal(activeFeaturedEvent);
+                nasaSvsBtn.onclick = () => openNasaSvsModal(activeFeaturedEvent, nasaSvsBtn);
             }
             const nasaSvsCloseBtn = document.getElementById('nasa-svs-modal-close');
             const nasaSvsModal = document.getElementById('nasa-svs-eclipse-modal');
             if (nasaSvsCloseBtn && nasaSvsModal) {
-                nasaSvsCloseBtn.onclick = () => {
-                    nasaSvsModal.classList.remove('visible');
-                    document.body.style.overflow = '';
-                };
+                nasaSvsCloseBtn.onclick = closeNasaSvsModal;
                 nasaSvsModal.addEventListener('click', (e) => {
-                    if (e.target === nasaSvsModal) {
-                        nasaSvsModal.classList.remove('visible');
-                        document.body.style.overflow = '';
+                    if (e.target === nasaSvsModal) closeNasaSvsModal();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (!nasaSvsModal.classList.contains('visible')) return;
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeNasaSvsModal();
+                        return;
+                    }
+                    if (e.key === 'Tab') {
+                        const focusables = Array.from(nasaSvsModal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+                        if (focusables.length === 0) return;
+                        const first = focusables[0];
+                        const last = focusables[focusables.length - 1];
+                        if (e.shiftKey && document.activeElement === first) {
+                            e.preventDefault();
+                            last.focus();
+                        } else if (!e.shiftKey && document.activeElement === last) {
+                            e.preventDefault();
+                            first.focus();
+                        }
                     }
                 });
             }
 
-            // Hook Notification banner jump button
+            // Notification banner jump button (external contract)
             const notifJumpBtn = document.getElementById('notif-eclipse-jump-btn');
             if (notifJumpBtn) {
                 notifJumpBtn.onclick = () => {
@@ -5791,22 +6672,57 @@
                 };
             }
 
-            // Hook category filter buttons
-            const filterBtns = document.querySelectorAll('.event-filter-btn');
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => {
-                        b.classList.remove('active', 'active-supermoon', 'active-solar');
-                    });
-                    const cat = btn.getAttribute('data-category');
-                    activeEventCategory = cat;
-                    if (cat === 'supermoon') btn.classList.add('active-supermoon');
-                    else if (cat === 'solar-eclipse') btn.classList.add('active-solar');
-                    else btn.classList.add('active');
-
-                    activeFeaturedEvent = getNextCelestialEvent(cat);
-                    renderCelestialEventsList();
+            // Archive toggle
+            const archiveToggle = document.getElementById('celestial-archive-toggle');
+            if (archiveToggle) {
+                archiveToggle.addEventListener('click', () => {
+                    showArchiveEvents = !showArchiveEvents;
+                    showAllCategoryRows = false;
+                    if (!showArchiveEvents) inspectedEventId = null;
                     updateLiveCountdownTicker();
+                    renderCelestialEventsList();
+                });
+            }
+
+            // Expand/Collapse list button
+            const expandBtn = document.getElementById('celestial-events-expand-btn');
+            if (expandBtn) {
+                expandBtn.addEventListener('click', () => {
+                    showAllCategoryRows = !showAllCategoryRows;
+                    renderCelestialEventsList();
+                });
+            }
+
+            // Accessible category filter tabs (click + roving ArrowLeft/ArrowRight/Home/End)
+            const filterBtns = Array.from(document.querySelectorAll('.event-filter-btn'));
+            function selectCategoryTab(targetBtn) {
+                filterBtns.forEach(b => {
+                    const isTarget = b === targetBtn;
+                    b.classList.toggle('active', isTarget);
+                    b.setAttribute('aria-selected', String(isTarget));
+                    b.setAttribute('tabindex', isTarget ? '0' : '-1');
+                });
+                activeEventCategory = targetBtn.getAttribute('data-category') || 'all';
+                inspectedEventId = null;
+                showAllCategoryRows = false;
+                activeFeaturedEvent = getNextCelestialEvent(activeEventCategory);
+                updateLiveCountdownTicker();
+                renderCelestialEventsList();
+            }
+
+            filterBtns.forEach((btn, idx) => {
+                btn.addEventListener('click', () => selectCategoryTab(btn));
+                btn.addEventListener('keydown', (e) => {
+                    let nextIdx = -1;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % filterBtns.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + filterBtns.length) % filterBtns.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = filterBtns.length - 1;
+                    if (nextIdx >= 0) {
+                        e.preventDefault();
+                        filterBtns[nextIdx].focus();
+                        selectCategoryTab(filterBtns[nextIdx]);
+                    }
                 });
             });
         }

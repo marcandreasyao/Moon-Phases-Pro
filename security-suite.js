@@ -177,85 +177,404 @@
   };
 
   // --- 5. SESSION IDLE DETECTOR (IdleDetector) ---
+  const IDLE_STORAGE_LAST_ACTIVITY_KEY = 'mpp_security_last_activity';
+  const IDLE_STORAGE_LOCKED_KEY = 'mpp_security_locked';
+
   class IdleDetector {
-    constructor(idleMinutes = 15, warningSeconds = 60) {
-      this.idleMs = idleMinutes * 60 * 1000;
-      this.warningMs = warningSeconds * 1000;
+    constructor(idleMinutes = 15, warningSeconds = 60, options = {}) {
+      this.idleMinutes = Math.max(1, Number(idleMinutes) || 15);
+      this.idleMs = this.idleMinutes * 60 * 1000;
+      const requestedWarningMs = Math.max(5, Number(warningSeconds) || 60) * 1000;
+      this.warningMs = Math.min(requestedWarningMs, Math.max(5000, this.idleMs - 5000));
+      this.warningSeconds = Math.round(this.warningMs / 1000);
+      this.throttleMs = typeof options.throttleMs === 'number' ? options.throttleMs : 1000;
+
       this.timer = null;
       this.warningInterval = null;
-      this.remainingSeconds = warningSeconds;
+      this.remainingSeconds = this.warningSeconds;
       this.isLocked = false;
+      this.isWarningVisible = false;
+      this.lastActivityAt = Date.now();
+      this.lastPersistedAt = 0;
+      this._lastScreenX = null;
+      this._lastScreenY = null;
+      this._previousFocusEl = null;
+      this._boundListeners = [];
 
+      this._restoreSharedState();
       this.initListeners();
-      this.resetTimer();
+      this.evaluateState({ fromWake: false });
+    }
+
+    _readStorage(key) {
+      try {
+        return window.localStorage ? window.localStorage.getItem(key) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    _writeStorage(key, value) {
+      try {
+        if (window.localStorage) window.localStorage.setItem(key, String(value));
+      } catch {
+        // Storage unavailable (private mode / strict quota) — continue in-memory
+      }
+    }
+
+    _restoreSharedState() {
+      const storedActivity = Number(this._readStorage(IDLE_STORAGE_LAST_ACTIVITY_KEY));
+      const storedLocked = this._readStorage(IDLE_STORAGE_LOCKED_KEY) === 'true';
+      const now = Date.now();
+
+      // Sync recent activity across tabs; treat an expired previous visit (not locked) as a fresh session
+      if (Number.isFinite(storedActivity) && storedActivity > 0 && storedActivity <= now && (now - storedActivity) < this.idleMs) {
+        this.lastActivityAt = storedActivity;
+      } else {
+        this.lastActivityAt = now;
+        this._writeStorage(IDLE_STORAGE_LAST_ACTIVITY_KEY, now);
+      }
+      this.lastPersistedAt = this.lastActivityAt;
+      this.isLocked = storedLocked;
+    }
+
+    _addListener(target, type, handler, opts) {
+      target.addEventListener(type, handler, opts);
+      this._boundListeners.push({ target, type, handler, opts });
+    }
+
+    _isRealPointerMove(e) {
+      if (!e || typeof e.screenX !== 'number' || typeof e.screenY !== 'number') return true;
+      if (this._lastScreenX === null || this._lastScreenY === null) {
+        this._lastScreenX = e.screenX;
+        this._lastScreenY = e.screenY;
+        return false; // Ignore initial coordinate snapshot without real travel
+      }
+      const moved = Math.abs(e.screenX - this._lastScreenX) >= 4 || Math.abs(e.screenY - this._lastScreenY) >= 4;
+      if (moved) {
+        this._lastScreenX = e.screenX;
+        this._lastScreenY = e.screenY;
+      }
+      return moved;
     }
 
     initListeners() {
-      const events = ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'];
-      events.forEach(evt => {
-        window.addEventListener(evt, () => this.handleUserActivity(), { passive: true });
+      // Passive/active activity events reset the idle clock ONLY before the warning opens
+      const passiveEvents = ['pointermove', 'mousemove', 'wheel', 'scroll', 'touchmove'];
+      passiveEvents.forEach(evt => {
+        this._addListener(window, evt, (e) => {
+          if (evt === 'pointermove' || evt === 'mousemove') {
+            if (!this._isRealPointerMove(e)) return;
+          }
+          // Do NOT silently dismiss an active security warning via jitter or stray scroll
+          if (this.isLocked || this.isWarningVisible) return;
+          this.handleUserActivity({ explicit: false });
+        }, { passive: true });
+      });
+
+      const activeEvents = ['pointerdown', 'touchstart', 'keydown'];
+      activeEvents.forEach(evt => {
+        const listenerOpts = evt === 'keydown' ? { passive: false } : { passive: true };
+        this._addListener(window, evt, (e) => {
+          if (this.isLocked) {
+            if (evt === 'keydown' && e && e.key === 'Tab') {
+              this._trapDialogFocus('session-locked-modal', e);
+            }
+            return;
+          }
+          if (this.isWarningVisible) {
+            // Keep warning open until explicit confirmation (button click or Escape)
+            if (evt === 'keydown' && e) {
+              if (e.key === 'Tab') {
+                this._trapDialogFocus('idle-warning-modal', e);
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                this.handleUserActivity({ explicit: true });
+              }
+            }
+            return;
+          }
+          this.handleUserActivity({ explicit: false });
+        }, listenerOpts);
+      });
+
+      // Re-evaluate wall-clock elapsed time immediately on wake, tab refocus, or bfcache restore
+      const wakeHandler = () => this.evaluateState({ fromWake: true });
+      this._addListener(document, 'visibilitychange', () => {
+        if (!document.hidden) wakeHandler();
+      });
+      this._addListener(window, 'focus', wakeHandler);
+      this._addListener(window, 'pageshow', wakeHandler);
+
+      // Cross-tab synchronization so activity/lock state stays consistent across open tabs
+      this._addListener(window, 'storage', (e) => {
+        if (!e) return;
+        if (e.key === IDLE_STORAGE_LOCKED_KEY) {
+          if (e.newValue === 'true' && !this.isLocked) {
+            this.lockSession({ broadcast: false, reason: 'Session locked from another active tab.' });
+          } else if (e.newValue === 'false' && this.isLocked) {
+            this.unlockSession({ broadcast: false });
+          }
+        } else if (e.key === IDLE_STORAGE_LAST_ACTIVITY_KEY) {
+          const syncedAt = Number(e.newValue);
+          if (Number.isFinite(syncedAt) && syncedAt > this.lastActivityAt) {
+            this.lastActivityAt = syncedAt;
+            if (!this.isLocked) {
+              if (this.isWarningVisible) this.hideWarning({ restoreFocus: true });
+              this.evaluateState({ fromWake: false });
+            }
+          }
+        }
       });
     }
 
-    handleUserActivity() {
-      if (this.isLocked) return;
-      const modal = document.getElementById('idle-warning-modal');
-      if (modal && !modal.classList.contains('hidden')) {
-        this.hideWarning();
+    _trapDialogFocus(modalId, e) {
+      const modal = document.getElementById(modalId);
+      if (!modal || modal.classList.contains('hidden')) return;
+      const focusables = Array.from(modal.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
-      this.resetTimer();
+    }
+
+    handleUserActivity(options = { explicit: true }) {
+      if (this.isLocked) return;
+      const isExplicit = !options || options.explicit !== false;
+      if (this.isWarningVisible && !isExplicit) return;
+
+      const now = Date.now();
+      // Always advance wall-clock idle timestamp, but throttle timer/storage churn
+      this.lastActivityAt = now;
+
+      if (this.isWarningVisible && isExplicit) {
+        this.hideWarning({ restoreFocus: true });
+        this._writeStorage(IDLE_STORAGE_LAST_ACTIVITY_KEY, now);
+        this.lastPersistedAt = now;
+        this.scheduleNextCheck();
+        return;
+      }
+
+      if (now - this.lastPersistedAt >= this.throttleMs || !this.timer) {
+        this.lastPersistedAt = now;
+        this._writeStorage(IDLE_STORAGE_LAST_ACTIVITY_KEY, now);
+        this.scheduleNextCheck();
+      }
     }
 
     resetTimer() {
-      if (this.timer) clearTimeout(this.timer);
-      if (this.warningInterval) clearInterval(this.warningInterval);
-
-      const timeBeforeWarning = this.idleMs - this.warningMs;
-      this.timer = setTimeout(() => this.showWarning(), timeBeforeWarning);
+      this.lastActivityAt = Date.now();
+      this.lastPersistedAt = this.lastActivityAt;
+      this._writeStorage(IDLE_STORAGE_LAST_ACTIVITY_KEY, this.lastActivityAt);
+      if (this.isWarningVisible) this.hideWarning({ restoreFocus: true });
+      this.scheduleNextCheck();
     }
 
-    showWarning() {
-      const modal = document.getElementById('idle-warning-modal');
-      const countdownEl = document.getElementById('idle-countdown-timer');
+    _clearTimers() {
+      if (this.timer) {
+        clearTimeout(this.timer);
+        this.timer = null;
+      }
+      if (this.warningInterval) {
+        clearInterval(this.warningInterval);
+        this.warningInterval = null;
+      }
+    }
 
-      if (!modal || !countdownEl) return;
+    scheduleNextCheck() {
+      if (this.timer) {
+        clearTimeout(this.timer);
+        this.timer = null;
+      }
+      if (this.isLocked || this.isWarningVisible) return;
 
-      this.remainingSeconds = 60;
-      countdownEl.textContent = this.remainingSeconds;
-      modal.classList.remove('hidden');
+      const elapsed = Date.now() - this.lastActivityAt;
+      const timeUntilWarning = Math.max(0, (this.idleMs - this.warningMs) - elapsed);
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        this.evaluateState({ fromWake: false });
+      }, timeUntilWarning);
+    }
 
-      this.warningInterval = setInterval(() => {
-        this.remainingSeconds -= 1;
-        countdownEl.textContent = this.remainingSeconds;
-
-        if (this.remainingSeconds <= 0) {
-          clearInterval(this.warningInterval);
-          this.lockSession();
+    evaluateState({ fromWake = false } = {}) {
+      if (this.isLocked) {
+        this._clearTimers();
+        const lockModal = document.getElementById('session-locked-modal');
+        if (lockModal && lockModal.classList.contains('hidden')) {
+          lockModal.classList.remove('hidden');
         }
-      }, 1000);
+        return;
+      }
+
+      const now = Date.now();
+      const elapsed = now - this.lastActivityAt;
+      const remainingMs = this.idleMs - elapsed;
+
+      if (remainingMs <= 0) {
+        this.lockSession({
+          broadcast: true,
+          reason: fromWake
+            ? `Session locked on wake after ${Math.round(elapsed / 60000)} minutes of inactivity.`
+            : `Session locked due to ${this.idleMinutes} minutes of inactivity.`
+        });
+        return;
+      }
+
+      if (remainingMs <= this.warningMs) {
+        this.showWarning(remainingMs);
+        return;
+      }
+
+      if (this.isWarningVisible) {
+        this.hideWarning({ restoreFocus: true });
+      }
+      this.scheduleNextCheck();
     }
 
-    hideWarning() {
+    _updateWarningUI(remainingMs) {
+      const secs = Math.max(0, Math.ceil(remainingMs / 1000));
+      this.remainingSeconds = secs;
+
+      const countdownEl = document.getElementById('idle-countdown-timer');
+      if (countdownEl) countdownEl.textContent = String(secs);
+
+      const barEl = document.getElementById('idle-countdown-progress');
+      if (barEl) {
+        const pct = Math.max(0, Math.min(100, (remainingMs / this.warningMs) * 100));
+        barEl.style.width = `${pct.toFixed(1)}%`;
+      }
+    }
+
+    showWarning(remainingMsOverride) {
+      if (this.isLocked) return;
+      const modal = document.getElementById('idle-warning-modal');
+      const remainingMs = typeof remainingMsOverride === 'number'
+        ? remainingMsOverride
+        : Math.max(0, this.idleMs - (Date.now() - this.lastActivityAt));
+
+      if (remainingMs <= 0) {
+        this.lockSession();
+        return;
+      }
+
+      if (!modal) {
+        // Fallback when DOM modal hasn't mounted yet: keep timer alive to re-check accurately
+        if (this.timer) clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.evaluateState({ fromWake: false }), Math.min(1000, remainingMs));
+        return;
+      }
+
+      const openingFresh = !this.isWarningVisible;
+      this.isWarningVisible = true;
+      this._updateWarningUI(remainingMs);
+
+      if (openingFresh) {
+        this._previousFocusEl = document.activeElement;
+        modal.classList.remove('hidden');
+        SecurityAuditLogger.log(
+          'SESSION_IDLE_WARNING',
+          `Inactivity warning shown (${Math.ceil(remainingMs / 1000)}s remaining before lock).`,
+          'INFO'
+        );
+        const cancelBtn = document.getElementById('cancel-idle-btn');
+        if (cancelBtn) cancelBtn.focus();
+      }
+
+      if (this.warningInterval) clearInterval(this.warningInterval);
+      // Poll at 250ms against wall-clock Date.now() so countdown never drifts or lags
+      this.warningInterval = setInterval(() => {
+        if (this.isLocked || !this.isWarningVisible) {
+          clearInterval(this.warningInterval);
+          this.warningInterval = null;
+          return;
+        }
+        const liveRemainingMs = this.idleMs - (Date.now() - this.lastActivityAt);
+        if (liveRemainingMs <= 0) {
+          clearInterval(this.warningInterval);
+          this.warningInterval = null;
+          this.lockSession();
+        } else {
+          this._updateWarningUI(liveRemainingMs);
+        }
+      }, 250);
+    }
+
+    hideWarning({ restoreFocus = false } = {}) {
+      this.isWarningVisible = false;
       const modal = document.getElementById('idle-warning-modal');
       if (modal) modal.classList.add('hidden');
-      if (this.warningInterval) clearInterval(this.warningInterval);
+      if (this.warningInterval) {
+        clearInterval(this.warningInterval);
+        this.warningInterval = null;
+      }
+      if (restoreFocus && this._previousFocusEl && typeof this._previousFocusEl.focus === 'function') {
+        try { this._previousFocusEl.focus(); } catch {}
+        this._previousFocusEl = null;
+      }
     }
 
-    lockSession() {
+    lockSession({ broadcast = true, reason = null } = {}) {
+      if (this.isLocked) return;
       this.isLocked = true;
-      this.hideWarning();
-      SecurityAuditLogger.log('SESSION_IDLE_TIMEOUT', 'Session locked due to 15 minutes of inactivity.', 'WARN');
+      this._clearTimers();
+      this.hideWarning({ restoreFocus: false });
+
+      if (broadcast) {
+        this._writeStorage(IDLE_STORAGE_LOCKED_KEY, 'true');
+      }
+
+      SecurityAuditLogger.log(
+        'SESSION_IDLE_TIMEOUT',
+        reason || `Session locked due to ${this.idleMinutes} minutes of inactivity.`,
+        'WARN'
+      );
 
       const lockModal = document.getElementById('session-locked-modal');
-      if (lockModal) lockModal.classList.remove('hidden');
+      if (lockModal) {
+        lockModal.classList.remove('hidden');
+        const unlockBtn = document.getElementById('unlock-session-btn');
+        if (unlockBtn) unlockBtn.focus();
+      }
     }
 
-    unlockSession() {
+    unlockSession({ broadcast = true } = {}) {
       this.isLocked = false;
       const lockModal = document.getElementById('session-locked-modal');
       if (lockModal) lockModal.classList.add('hidden');
+      if (broadcast) {
+        this._writeStorage(IDLE_STORAGE_LOCKED_KEY, 'false');
+      }
       SecurityAuditLogger.log('SESSION_UNLOCKED', 'User restored session activity.', 'INFO');
       this.resetTimer();
+      if (this._previousFocusEl && typeof this._previousFocusEl.focus === 'function') {
+        try { this._previousFocusEl.focus(); } catch {}
+        this._previousFocusEl = null;
+      }
+    }
+
+    getStatus() {
+      const remainingMs = Math.max(0, this.idleMs - (Date.now() - this.lastActivityAt));
+      return {
+        isLocked: this.isLocked,
+        isWarningVisible: this.isWarningVisible,
+        lastActivityAt: this.lastActivityAt,
+        remainingMs,
+        remainingSeconds: Math.ceil(remainingMs / 1000)
+      };
+    }
+
+    destroy() {
+      this._clearTimers();
+      this._boundListeners.forEach(({ target, type, handler, opts }) => {
+        target.removeEventListener(type, handler, opts);
+      });
+      this._boundListeners = [];
     }
   }
 
@@ -323,50 +642,53 @@
       container.id = 'security-suite-modals';
       container.innerHTML = `
         <!-- IDLE WARNING MODAL -->
-        <div id="idle-warning-modal" class="sec-modal-backdrop hidden">
+        <div id="idle-warning-modal" class="sec-modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-desc">
           <div class="sec-modal-card p-6 text-center max-w-md">
-            <div class="w-16 h-16 rounded-full bg-yellow-500/20 text-yellow-400 mx-auto flex items-center justify-center mb-4 text-2xl border border-yellow-500/30">
+            <div class="w-16 h-16 rounded-full bg-yellow-500/20 text-yellow-400 mx-auto flex items-center justify-center mb-4 text-2xl border border-yellow-500/30" aria-hidden="true">
               🛡️
             </div>
-            <h3 class="text-xl font-bold mb-2">Security Inactivity Timeout</h3>
-            <p class="text-gray-300 text-sm mb-4">
+            <h3 id="idle-warning-title" class="text-xl font-bold mb-2">Security Inactivity Timeout</h3>
+            <p id="idle-warning-desc" class="text-gray-300 text-sm mb-4">
               For security compliance, your session will automatically lock in
-              <strong id="idle-countdown-timer" class="text-yellow-400 text-lg">60</strong> seconds due to inactivity.
+              <strong id="idle-countdown-timer" class="text-yellow-400 text-lg tabular-nums font-mono">60</strong> seconds due to inactivity.
             </p>
-            <button id="cancel-idle-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 font-semibold text-white shadow-lg hover:from-blue-500 hover:to-indigo-500 transition">
+            <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden mb-5" aria-hidden="true">
+              <div id="idle-countdown-progress" class="h-full bg-yellow-400 transition-[width] duration-200 ease-linear" style="width: 100%;"></div>
+            </div>
+            <button type="button" id="cancel-idle-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 font-semibold text-white shadow-lg hover:from-blue-500 hover:to-indigo-500 transition">
               I'm Still Here
             </button>
           </div>
         </div>
 
         <!-- SESSION LOCKED MODAL -->
-        <div id="session-locked-modal" class="sec-modal-backdrop hidden">
+        <div id="session-locked-modal" class="sec-modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="session-locked-title" aria-describedby="session-locked-desc">
           <div class="sec-modal-card p-6 text-center max-w-md">
-            <div class="w-16 h-16 rounded-full bg-red-500/20 text-red-400 mx-auto flex items-center justify-center mb-4 text-2xl border border-red-500/30">
+            <div class="w-16 h-16 rounded-full bg-red-500/20 text-red-400 mx-auto flex items-center justify-center mb-4 text-2xl border border-red-500/30" aria-hidden="true">
               🔒
             </div>
-            <h3 class="text-xl font-bold mb-2">Session Secured</h3>
-            <p class="text-gray-300 text-sm mb-5">
+            <h3 id="session-locked-title" class="text-xl font-bold mb-2">Session Secured</h3>
+            <p id="session-locked-desc" class="text-gray-300 text-sm mb-5">
               Your session was temporarily locked due to extended idle time. Click below to resume viewing lunar data safely.
             </p>
-            <button id="unlock-session-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 font-semibold text-white shadow-lg hover:from-emerald-500 hover:to-teal-500 transition">
+            <button type="button" id="unlock-session-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 font-semibold text-white shadow-lg hover:from-emerald-500 hover:to-teal-500 transition">
               Resume Session
             </button>
           </div>
         </div>
 
         <!-- SECURITY CONTROL PANEL & AUDIT LOG MODAL -->
-        <div id="security-panel-modal" class="sec-modal-backdrop hidden">
+        <div id="security-panel-modal" class="sec-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="security-panel-title">
           <div class="sec-modal-card p-6">
             <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-4">
               <div class="flex items-center gap-3">
-                <span class="text-2xl">🛡️</span>
+                <span class="text-2xl" aria-hidden="true">🛡️</span>
                 <div>
-                  <h3 class="text-lg font-bold">Security Suite & Compliance Panel</h3>
+                  <h3 id="security-panel-title" class="text-lg font-bold">Security Suite & Compliance Panel</h3>
                   <p class="text-xs text-gray-400">Moon Phases Pro v${SECURITY_VERSION}</p>
                 </div>
               </div>
-              <button id="close-sec-panel-btn" class="text-gray-400 hover:text-white text-xl font-bold p-1">&times;</button>
+              <button type="button" id="close-sec-panel-btn" class="text-gray-400 hover:text-white text-xl font-bold p-1" aria-label="Close security panel">&times;</button>
             </div>
 
             <!-- SECURITY HEALTH STATS -->
@@ -422,7 +744,7 @@
       const cancelIdleBtn = document.getElementById('cancel-idle-btn');
       if (cancelIdleBtn) {
         cancelIdleBtn.addEventListener('click', () => {
-          if (window.__IDLE_DETECTOR__) window.__IDLE_DETECTOR__.handleUserActivity();
+          if (window.__IDLE_DETECTOR__) window.__IDLE_DETECTOR__.handleUserActivity({ explicit: true });
         });
       }
 
@@ -562,11 +884,12 @@
     CodeIntegrityManager.verifyRuntimeIntegrity();
     CodeIntegrityManager.freezeCoreObjects();
 
+    // Initialize Security Control Panel before IdleDetector so modals exist immediately
+    // (critical if restoring a locked/expired session from another tab or prior visit)
+    SecurityControlPanel.init();
+
     // Initialize Idle Detector (15 min idle, 60s warning)
     window.__IDLE_DETECTOR__ = new IdleDetector(15, 60);
-
-    // Initialize Security Control Panel
-    SecurityControlPanel.init();
 
     // Global Public API (Frozen against tampering)
     const publicAPI = {
