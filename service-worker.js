@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moon-phases-pro-v2.3';
+const CACHE_NAME = 'moon-phases-pro-v2.4';
 const OFFLINE_URL = 'offline.html';
 const urlsToCache = [
   '/',
@@ -80,13 +80,41 @@ self.addEventListener('fetch', event => {
       fetch(event.request)
         .catch(() => caches.match(OFFLINE_URL))
     );
-  } else {
-    event.respondWith(
-      caches.match(event.request, { ignoreSearch: true }).then(cachedResponse => {
-        return cachedResponse || fetch(event.request);
-      })
-    );
+    return;
   }
+
+  let reqUrl;
+  try {
+    reqUrl = new URL(event.request.url);
+  } catch {
+    return;
+  }
+
+  // Network-first for same-origin code/config assets so security updates take effect immediately
+  const isSameOrigin = reqUrl.origin === self.location.origin;
+  const isMutableAsset = /\.(js|css|json|html)$/i.test(reqUrl.pathname) && reqUrl.pathname !== '/service-worker.js';
+
+  if (isSameOrigin && isMutableAsset) {
+    event.respondWith(
+      fetch(event.request)
+        .then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // Cache-first for static immutable imagery and pinned external libraries
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then(cachedResponse => {
+      return cachedResponse || fetch(event.request);
+    })
+  );
 });
 
 self.addEventListener('periodicsync', event => {

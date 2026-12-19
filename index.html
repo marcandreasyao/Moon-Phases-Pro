@@ -49,13 +49,9 @@
     <meta name="twitter:title" content="Moon Phases Pro v2.0">
     <meta name="twitter:description" content="Your Daily Moon Phase Companion with Real-Time 3D Lunar Rendering.">
     <meta name="twitter:image" content="https://www.moonphases.pro/lroc_color_poles_1k.jpg">
-    <!-- Production Security & Compliance Headers -->
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https:; object-src 'none'; frame-ancestors 'none';">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <!-- Security headers (CSP, frame-ancestors, X-Frame-Options, nosniff, Permissions-Policy, HSTS)
+         are enforced authoritatively via HTTP response headers in vercel.json -->
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="permissions-policy" content="camera=(), microphone=(), geolocation=(self), payment=()">
 
     <!-- Production Security Suite Engine -->
     <script src="security-suite.js"></script>
@@ -1664,8 +1660,7 @@
 
         <div id="content-area" class="hidden">
             <div class="realistic-moon-container" data-section="moon-visual">
-                <div id="realistic-moon-image" class="realistic-moon-image"
-                    onerror="this.style.backgroundImage='url(https://placehold.co/250x250/2c2c2e/cccccc?text=Error)'; console.error('Failed to load initial moon image div.')">
+                <div id="realistic-moon-image" class="realistic-moon-image">
                 </div>
             </div>
 
@@ -3060,6 +3055,25 @@
             requestAnimationFrame(popStep);
         }
 
+        // Validate external NASA imagery URL before using it in CSS url(...)
+        function sanitizeNasaImageUrl(rawUrl) {
+            if (typeof rawUrl !== "string" || !rawUrl.trim()) return null;
+            try {
+                const parsed = new URL(rawUrl, "https://svs.gsfc.nasa.gov");
+                if (parsed.protocol !== "https:") return null;
+                const host = parsed.hostname.toLowerCase();
+                if (host === "nasa.gov" || host.endsWith(".nasa.gov")) {
+                    // Reject characters that could break out of CSS url("...")
+                    const safeHref = parsed.href;
+                    if (/["'()\\\s]/.test(safeHref)) return null;
+                    return safeHref;
+                }
+            } catch {
+                return null;
+            }
+            return null;
+        }
+
         // --- NASA Dial-A-Moon API Helper ---
         async function fetchNasaDialAMoonImageUrl(date) {
             const pad = n => n.toString().padStart(2, "0");
@@ -3074,7 +3088,7 @@
                 if (!resp.ok) throw new Error("NASA Dial-A-Moon API error");
                 const data = await resp.json();
                 if (Array.isArray(data.results) && data.results.length > 0 && data.results[0].image) {
-                    return data.results[0].image;
+                    return sanitizeNasaImageUrl(data.results[0].image);
                 }
             } catch (e) {
                 console.warn("Could not fetch NASA Dial-A-Moon image:", e);
@@ -4858,13 +4872,16 @@
                 const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && data.length > 0) {
+                    if (Array.isArray(data) && data.length > 0) {
                         const lat = parseFloat(data[0].lat);
                         const lon = parseFloat(data[0].lon);
-                        const displayParts = data[0].display_name.split(',');
-                        const shortName = displayParts.slice(0, 2).join(',').trim();
-                        setManualLocation(lat, lon, shortName, 'Search');
-                        return;
+                        if (Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                            const rawDisplay = typeof data[0].display_name === 'string' ? data[0].display_name : '';
+                            const displayParts = rawDisplay.split(',');
+                            const shortName = (displayParts.slice(0, 2).join(',').trim() || query).slice(0, 80);
+                            setManualLocation(lat, lon, shortName, 'Search');
+                            return;
+                        }
                     }
                 }
             } catch (e) { }
@@ -6809,8 +6826,25 @@
                     <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10" fill="#2563eb" stroke="none"/><path d="M12 8v4m0 4h.01" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
                 </span>`;
             }
-            notificationBar.innerHTML = `${icon}<span>${message}</span>
-                <button class="notif-close" aria-label="Close" onclick="hideNotificationBar()">&times;</button>`;
+            notificationBar.textContent = "";
+            if (icon) {
+                const iconWrap = document.createElement("span");
+                iconWrap.innerHTML = icon;
+                while (iconWrap.firstChild) {
+                    notificationBar.appendChild(iconWrap.firstChild);
+                }
+            }
+            const msgSpan = document.createElement("span");
+            msgSpan.textContent = String(message ?? "");
+            notificationBar.appendChild(msgSpan);
+
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "notif-close";
+            closeBtn.setAttribute("aria-label", "Close");
+            closeBtn.innerHTML = "&times;";
+            closeBtn.addEventListener("click", hideNotificationBar);
+            notificationBar.appendChild(closeBtn);
             notificationBar.className = `visible ${type}`;
             clearTimeout(notificationBarTimeout);
             notificationBarTimeout = setTimeout(hideNotificationBar, duration);

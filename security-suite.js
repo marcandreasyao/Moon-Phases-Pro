@@ -694,12 +694,12 @@
             <!-- SECURITY HEALTH STATS -->
             <div class="grid grid-cols-3 gap-3 mb-6 text-center">
               <div class="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
-                <span class="text-xs text-gray-400 block mb-1">Security Score</span>
-                <span class="text-emerald-400 font-extrabold text-lg">100 / 100</span>
+                <span class="text-xs text-gray-400 block mb-1">Client Checks</span>
+                <span id="sec-health-score" class="text-gray-300 font-extrabold text-lg">-- / 100</span>
               </div>
               <div class="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
-                <span class="text-xs text-gray-400 block mb-1">CSP & Headers</span>
-                <span class="text-blue-400 font-bold text-xs sec-badge sec-badge-green">ACTIVE</span>
+                <span class="text-xs text-gray-400 block mb-1">Script Integrity</span>
+                <span id="sec-sri-badge" class="font-bold text-xs sec-badge sec-badge-yellow">CHECKING</span>
               </div>
               <div class="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
                 <span class="text-xs text-gray-400 block mb-1">Session Nonce</span>
@@ -786,11 +786,44 @@
         if (nonceDisplay) {
           nonceDisplay.textContent = (window.__SECURITY_SESSION_NONCE__ || '').substring(0, 10) + '...';
         }
+        const report = CodeIntegrityManager.verifyRuntimeIntegrity({ log: false });
+        this.updateHealthUI(report);
         await this.renderLogs();
         modal.classList.remove('hidden');
         SecurityAuditLogger.log('SECURITY_PANEL_OPENED', 'Security Suite Control Panel accessed.', 'INFO');
       } else {
         modal.classList.add('hidden');
+      }
+    },
+
+    updateHealthUI(report) {
+      const scoreEl = document.getElementById('sec-health-score');
+      const badgeEl = document.getElementById('sec-sri-badge');
+      if (!report) return;
+
+      if (scoreEl) {
+        scoreEl.textContent = `${report.score} / 100`;
+        scoreEl.className = report.score >= 90
+          ? 'text-emerald-400 font-extrabold text-lg'
+          : report.score >= 70
+            ? 'text-yellow-400 font-extrabold text-lg'
+            : 'text-red-400 font-extrabold text-lg';
+      }
+
+      if (badgeEl) {
+        if (report.isTampered) {
+          badgeEl.textContent = 'TAMPERED';
+          badgeEl.className = 'font-bold text-xs sec-badge sec-badge-red';
+          badgeEl.title = report.tamperDetails.join('; ');
+        } else if (report.missingSriCount > 0) {
+          badgeEl.textContent = `${report.missingSriCount} NO SRI`;
+          badgeEl.className = 'font-bold text-xs sec-badge sec-badge-yellow';
+          badgeEl.title = report.tamperDetails.join('; ');
+        } else {
+          badgeEl.textContent = 'VERIFIED';
+          badgeEl.className = 'font-bold text-xs sec-badge sec-badge-green';
+          badgeEl.title = 'All external scripts carry SRI integrity attributes.';
+        }
       }
     },
 
@@ -830,37 +863,60 @@
       getRandomValues: window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues.toString() : ''
     },
 
-    verifyRuntimeIntegrity() {
+    verifyRuntimeIntegrity({ log = true } = {}) {
       let isTampered = false;
+      let score = 100;
       const tamperDetails = [];
 
       // 1. Check if native Crypto API was hooked or overridden
       if (window.crypto && window.crypto.getRandomValues) {
         if (!window.crypto.getRandomValues.toString().includes('[native code]')) {
           isTampered = true;
+          score -= 50;
           tamperDetails.push('Crypto API (getRandomValues) hooked by external script');
         }
       }
 
-      // 2. Check Subresource Integrity on script tags
+      // 2. Check transport security (allow localhost/127.0.0.1 for local development)
+      const host = window.location && window.location.hostname ? window.location.hostname : '';
+      const isLocalDev = host === 'localhost' || host === '127.0.0.1';
+      if (window.location && window.location.protocol !== 'https:' && !isLocalDev) {
+        score -= 15;
+        tamperDetails.push('Page is not served over HTTPS');
+      }
+
+      // 3. Check Subresource Integrity on external script tags
       const scripts = Array.from(document.querySelectorAll('script[src]'));
       const externalScriptsWithoutSRI = scripts.filter(s => {
-        const src = s.getAttribute('src');
-        return src.startsWith('http') && !s.hasAttribute('integrity');
+        const src = s.getAttribute('src') || '';
+        return /^https?:\/\//i.test(src) && !s.hasAttribute('integrity');
       });
 
-      if (externalScriptsWithoutSRI.length > 0) {
-        tamperDetails.push(`${externalScriptsWithoutSRI.length} external scripts missing Subresource Integrity (SRI) attribute`);
+      const missingSriCount = externalScriptsWithoutSRI.length;
+      if (missingSriCount > 0) {
+        score -= Math.min(45, missingSriCount * 15);
+        const missingList = externalScriptsWithoutSRI.map(s => s.getAttribute('src')).join(', ');
+        tamperDetails.push(`${missingSriCount} external script(s) missing Subresource Integrity (SRI): ${missingList}`);
       }
 
-      // 3. Log Integrity Audit Event
-      if (isTampered) {
-        SecurityAuditLogger.log('CODE_TAMPERING_DETECTED', tamperDetails.join('; '), 'DANGER');
-      } else {
-        SecurityAuditLogger.log('CODE_INTEGRITY_VERIFIED', `Runtime integrity verified. ${scripts.length} scripts verified securely.`, 'INFO');
+      score = Math.max(0, Math.min(100, score));
+
+      // 4. Log Integrity Audit Event with accurate severity
+      if (log) {
+        if (isTampered) {
+          SecurityAuditLogger.log('CODE_TAMPERING_DETECTED', tamperDetails.join('; '), 'DANGER');
+        } else if (tamperDetails.length > 0) {
+          SecurityAuditLogger.log('CODE_INTEGRITY_WARNING', tamperDetails.join('; '), 'WARN');
+        } else {
+          SecurityAuditLogger.log(
+            'CODE_INTEGRITY_VERIFIED',
+            `Runtime integrity verified. ${scripts.length} script(s) passed checks.`,
+            'INFO'
+          );
+        }
       }
 
-      return { isTampered, tamperDetails };
+      return { isTampered, missingSriCount, score, tamperDetails };
     },
 
     freezeCoreObjects() {
@@ -881,12 +937,13 @@
     await SecurityAuditLogger.init();
 
     // Verify Code & Runtime Integrity
-    CodeIntegrityManager.verifyRuntimeIntegrity();
+    const initialIntegrityReport = CodeIntegrityManager.verifyRuntimeIntegrity();
     CodeIntegrityManager.freezeCoreObjects();
 
     // Initialize Security Control Panel before IdleDetector so modals exist immediately
     // (critical if restoring a locked/expired session from another tab or prior visit)
     SecurityControlPanel.init();
+    SecurityControlPanel.updateHealthUI(initialIntegrityReport);
 
     // Initialize Idle Detector (15 min idle, 60s warning)
     window.__IDLE_DETECTOR__ = new IdleDetector(15, 60);
